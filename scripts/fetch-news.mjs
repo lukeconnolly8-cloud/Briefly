@@ -45,10 +45,22 @@ const arr = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
 const hash = s => createHash("sha1").update(s).digest("base64url").slice(0, 12);
 const normUrl = u => { try { const x = new URL(u); x.search = ""; x.hash = ""; return x.toString(); } catch { return u; } };
 
+// Pick the biggest image a feed offers, then ask known image CDNs for a full-size version.
 function imageOf(it) {
-  const m = arr(it["media:thumbnail"])[0] || arr(it["media:content"]).find(c => /image|jpg|jpeg|png|webp/i.test((c?.["@type"] || "") + (c?.["@url"] || ""))) || arr(it.enclosure).find(e => /image/.test(e?.["@type"] || ""));
-  const u = m?.["@url"] || m?.["@href"];
-  return u && u.startsWith("https://") ? u : undefined;
+  const cands = [...arr(it["media:content"]), ...arr(it["media:thumbnail"]), ...arr(it.enclosure),
+    ...arr(it["media:group"]).flatMap(g => arr(g?.["media:content"]))]
+    .filter(c => c && /image|jpe?g|png|webp|^$/i.test((c["@type"] || "") + (c["@medium"] || "")) && /^https:\/\//.test(c["@url"] || c["@href"] || ""));
+  cands.sort((a, b) => (+b["@width"] || 0) - (+a["@width"] || 0));
+  let u = cands[0]?.["@url"] || cands[0]?.["@href"];
+  if (!u) { const m = /<img[^>]+src="(https:[^"]+)"/i.exec(txt(it["content:encoded"]) + txt(it.description)); u = m?.[1]; }
+  return u ? upscale(u.replace(/&amp;/g, "&")) : undefined;
+}
+function upscale(u) {
+  return u
+    .replace(/(ichef\.bbci\.co\.uk\/(?:ace|news)\/(?:standard|ws|branded_news|branded_sport))\/\d+\//, "$1/976/") // BBC: 240px -> 976px
+    .replace(/(ichef\.bbci\.co\.uk\/onesport\/cps)\/\d+\//, "$1/800/")
+    .replace(/(365dm\.com\/.*?\/)\d+x\d+\//, "$1768x432/")                                     // Sky News
+    .replace(/-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp))/i, "$1");                                  // WordPress thumbs (TechCrunch, Electrek)
 }
 
 function parseFeed(xml, feed) {

@@ -71,6 +71,8 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .slide{position:relative;flex:0 0 min(88%,560px);aspect-ratio:4/4.6;max-height:520px;border-radius:24px;overflow:hidden;scroll-snap-align:start;background:linear-gradient(150deg,var(--c,#ff2d55),#16161a);color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
 @media(min-width:600px){.slide{aspect-ratio:16/11}}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide.lowres img{filter:blur(22px) saturate(1.4);transform:scale(1.2)}
+.slide.lowres::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(120% 80% at 20% 0%,color-mix(in srgb,var(--c) 55%,transparent),transparent 70%)}
 .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.88))}
 .slide .in{position:relative;z-index:1;padding:18px}
 .slide h2{font-size:clamp(22px,6vw,28px);line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:8px 0 8px}
@@ -257,7 +259,7 @@ function vHome(){
   if(!loadedOnce&&!list.length)return chips+skeleton();
   if(!list.length)return chips+(query?empty("No matches","Try another word."):empty("Nothing flagged yet today","Add more topics in Settings, or check Live for everything."));
   const heroes=(prefs.images?list.filter(a=>a.image):list).slice(0,5),rest=list.filter(a=>!heroes.includes(a)).slice(0,60);
-  const hero=query?"":`<div class="hero" id="hero">${heroes.map(a=>`<a class="slide" href="${esc(safe(a.url))}" target="_blank" rel="noopener" data-open="${esc(a.id)}" style="--c:${T[a.topics?.[0]]?.c||"#ff2d55"}">${prefs.images&&a.image?`<img src="${esc(safe(a.image))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<div class="acts">${acts(a)}</div><div class="in"><div class="tags">${tagHtml(a).replace(/class="tag"/g,'class="tag"')}</div><h2>${esc(a.title)}</h2>${a.summary?`<p>${esc(a.summary)}</p>`:""}<div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${a.coverage>1?`<span>· ${a.coverage} outlets</span>`:""}</div></div></a>`).join("")}</div><div class="dots" id="dots">${heroes.length>1?heroes.map((_,i)=>`<span class="${i?"":"on"}"></span>`).join(""):""}</div>`;
+  const hero=query?"":`<div class="hero" id="hero">${heroes.map(a=>`<a class="slide" href="${esc(safe(a.url))}" target="_blank" rel="noopener" data-open="${esc(a.id)}" style="--c:${T[a.topics?.[0]]?.c||"#ff2d55"}">${prefs.images&&a.image?`<img src="${esc(safe(a.image))}" alt="" referrerpolicy="no-referrer" decoding="async" onload="if(this.naturalWidth<600)this.parentNode.classList.add('lowres')" onerror="this.remove()">`:""}<div class="acts">${acts(a)}</div><div class="in"><div class="tags">${tagHtml(a).replace(/class="tag"/g,'class="tag"')}</div><h2>${esc(a.title)}</h2>${a.summary?`<p>${esc(a.summary)}</p>`:""}<div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${a.coverage>1?`<span>· ${a.coverage} outlets</span>`:""}</div></div></a>`).join("")}</div><div class="dots" id="dots">${heroes.length>1?heroes.map((_,i)=>`<span class="${i?"":"on"}"></span>`).join(""):""}</div>`;
   return chips+hero+(rest.length?`<div class="sect"><h3>${query?"Results":"Top stories"}</h3><span>${list.length} today</span></div><div class="list">${(query?list:rest).map(a=>story(a)).join("")}</div>`:"");
 }
 function vLive(){

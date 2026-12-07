@@ -150,6 +150,17 @@ body.big .story p{font-size:16px}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:.2s}
 .sw:checked{background:#30d158}
 .sw:checked::after{transform:translateX(20px)}
+.seg3{display:flex;gap:6px}
+.seg3 button{height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--card2);font-weight:700;font-size:13px}
+.seg3 button[aria-pressed=true]{background:var(--acc);color:#fff}
+.code{width:100%;height:76px;border-radius:12px;border:0;background:var(--card2);color:var(--ink2);font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:none;word-break:break-all}
+.steps{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--ink2);font-weight:500}
+.steps li{margin:4px 0}
+.steps b{color:var(--ink)}
+.wide{display:block;padding:12px 16px;border-top:.5px solid var(--line)}
+.btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn2{height:40px;padding:0 16px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:15px}
+.btn2.alt{background:var(--card2);color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin:10px 4px 0}
 
 .empty{text-align:center;color:var(--mute);padding:48px 20px;background:var(--card);border-radius:var(--r)}
@@ -281,6 +292,7 @@ function vTopics(){
   const outlets=[...new Set(Object.values(day.items).map(a=>outlet(a.source)))].sort();
   return`<div class="sect" style="margin-top:8px"><h3>Your interests</h3><span>${interests.length} picked</span></div>
   <div class="tgrid">${TOPICS.map(([k,nm,c])=>`<button class="tp" data-t="${k}" aria-pressed="${interests.includes(k)}" style="--c:${c}"><span class="ic"><i></i></span><span class="ck"></span><b>${esc(nm)}</b><small>${n[k]||0} today</small></button>`).join("")}</div>
+  ${vNotify()}
   <div class="sect"><h3>Reading</h3></div>
   <div class="group">
     <label class="opt"><span>Larger text</span><input type="checkbox" class="sw" data-pref="big" ${prefs.big?"checked":""}></label>
@@ -292,6 +304,48 @@ function vTopics(){
   <div class="group" style="margin-top:16px"><button class="opt" id="resetT" style="width:100%;border:0;background:none;color:var(--acc)">Reset interests</button></div>
   <p class="note">Free and private: no AI, no accounts, no tracking. Stories refresh about every 10 minutes from public RSS feeds; this phone keeps today's and clears them at midnight. Open in Safari → Share → Add to Home Screen.</p>`;
 }
+/* ---------- notifications ---------- */
+let notif=LS.get("notif",{min:4,quiet:true}),pushSub=LS.get("pushsub",null),pushKeys=LS.get("pushkeys",null);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const pushOK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0));
+function pushCode(){if(!pushSub||!pushKeys)return"";return btoa(JSON.stringify({v:1,sub:pushSub,pub:pushKeys.pub,priv:pushKeys.priv,topics:interests,min:notif.min,quiet:notif.quiet,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/London"}))}
+async function enablePush(){
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){toast("Notifications were blocked. Allow them in iPhone Settings → Notifications → Briefly.");return}
+    if(!pushKeys){const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign"]);pushKeys={pub:b64u(await crypto.subtle.exportKey("raw",kp.publicKey)),priv:(await crypto.subtle.exportKey("jwk",kp.privateKey)).d};LS.set("pushkeys",pushKeys)}
+    const reg=await navigator.serviceWorker.ready;
+    const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(pushKeys.pub)});
+    pushSub=sub.toJSON();LS.set("pushsub",pushSub);render();toast("Notifications on. Now copy your code.");
+  }catch(e){toast("Couldn't turn on notifications: "+(e.message||e))}
+}
+async function disablePush(){try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}pushSub=null;LS.set("pushsub",null);render();toast("Notifications off. Delete the BRIEFLY_PUSH secret too.")}
+function vNotify(){
+  let body;
+  if(!pushOK||!standalone)body=`<div class="opt"><span>Open Briefly from its Home Screen icon to turn on notifications<small>Needs iOS 16.4 or later</small></span></div>`;
+  else if(!pushSub)body=`<div class="wide"><span style="font-weight:600">Get a notification when a big story breaks in your topics.</span><div class="btnrow"><button class="btn2" id="pushOn">Turn on notifications</button></div></div>`;
+  else body=`<div class="opt"><span>Alert when covered by<small>More outlets = fewer, bigger stories</small></span><span class="seg3">${[3,4,5].map(n=>`<button data-min="${n}" aria-pressed="${notif.min===n}">${n}+</button>`).join("")}</span></div>
+    <label class="opt"><span>Quiet overnight<small>No alerts 11pm–7am</small></span><input type="checkbox" class="sw" id="quiet" ${notif.quiet?"checked":""}></label>
+    <div class="wide"><span style="font-weight:700">Your notification code</span>
+      <textarea class="code" id="pcode" readonly>${esc(pushCode())}</textarea>
+      <div class="btnrow"><button class="btn2" id="pushCopy">Copy code</button><button class="btn2 alt" id="pushTest">Test</button><button class="btn2 alt" id="pushOff">Turn off</button></div>
+      <ol class="steps"><li>Tap <b>Copy code</b>.</li><li>On GitHub open your <b>Briefly</b> repo → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b> → <b>New repository secret</b>.</li><li>Name it <b>BRIEFLY_PUSH</b>, paste the code, tap <b>Add secret</b>.</li></ol>
+      <p class="note" style="margin:8px 0 0">Changed your topics or these options? Copy the code again and update the secret. Keep the code private: it lets anyone send alerts to this phone.</p></div>`;
+  return`<div class="sect"><h3>Notifications</h3>${pushSub?'<span>On</span>':""}</div><div class="group">${body}</div>`;
+}
+document.addEventListener("click",async e=>{
+  const t=e.target;
+  if(t.closest("#pushOn"))return enablePush();
+  if(t.closest("#pushOff"))return disablePush();
+  if(t.closest("[data-min]")){notif.min=+t.closest("[data-min]").dataset.min;LS.set("notif",notif);render();return}
+  if(t.closest("#pushCopy")){const c=pushCode();try{await navigator.clipboard.writeText(c);toast("Code copied")}catch(err){const ta=$("pcode");ta.focus();ta.select();toast("Select all and copy")}return}
+  if(t.closest("#pushTest")){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("Briefly test",{body:"Notifications work on this phone.",icon:"icon-192.png",data:{url:"./#live"}});}catch(err){toast("Test failed: "+(err.message||err))}return}
+});
+document.addEventListener("change",e=>{if(e.target.id==="quiet"){notif.quiet=e.target.checked;LS.set("notif",notif);const ta=$("pcode");if(ta)ta.value=pushCode()}});
+
 const VIEWS={home:vHome,live:vLive,saved:vSaved,topics:vTopics};
 const TITLES={home:"Today",live:"Live",saved:"Saved",topics:"Settings"};
 

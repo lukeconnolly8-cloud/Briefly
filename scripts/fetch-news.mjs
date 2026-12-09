@@ -3,6 +3,7 @@
 import { XMLParser } from "fast-xml-parser";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { placeOf } from "./regions.mjs";
 
 const FEEDS = JSON.parse(await readFile(process.env.FEEDS_FILE || new URL("../feeds.json", import.meta.url)));
 const OUT = new URL("../site/data/news.json", import.meta.url);
@@ -77,7 +78,8 @@ function parseFeed(xml, feed) {
     for (const [t, re] of Object.entries(RULES)) if (re.test(text)) topics.add(t);
     if (SPORT_CHILD.some(t => topics.has(t))) topics.add("sport");
     if (topics.has("ai")) topics.add("tech");
-    return { id: hash(normUrl(link)), title, summary: summary === title ? "" : summary, url: link, source: feed.name, topics: [...topics].slice(0, 4), published: isNaN(date) ? new Date().toISOString() : date.toISOString(), image: imageOf(it) };
+    const where = placeOf(title, summary, feed.place ? { place: feed.place, region: feed.region } : null);
+    return { id: hash(normUrl(link)), title, summary: summary === title ? "" : summary, url: link, source: feed.name, topics: [...topics].slice(0, 4), place: where.place, region: where.region, published: isNaN(date) ? new Date().toISOString() : date.toISOString(), image: imageOf(it) };
   }).filter(Boolean);
 }
 

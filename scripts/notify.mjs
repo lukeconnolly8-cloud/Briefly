@@ -11,7 +11,7 @@ let cfg;
 try { cfg = JSON.parse(Buffer.from(raw, "base64").toString("utf8")); }
 catch { console.log("BRIEFLY_PUSH isn't a valid code — copy it again from the app."); process.exit(0); }
 
-const { sub, pub, priv, topics = [], min = 4, quiet = true, tz = "Europe/London", max = 3 } = cfg;
+const { sub, pub, priv, topics = [], regions = [], min = 4, quiet = true, tz = "Europe/London", max = 3 } = cfg;
 if (!sub?.endpoint || !pub || !priv) { console.log("BRIEFLY_PUSH is missing parts — copy it again from the app."); process.exit(0); }
 
 const STATE = new URL("../.notify-state/sent.json", import.meta.url);
@@ -29,6 +29,7 @@ for (const a of items) {
   if ((a.coverage || 1) < min || sent[k]) continue;
   if (now - new Date(a.published) > 3 * 3600e3) continue;        // only fresh news
   if (topics.length && !(a.topics || []).some(t => topics.includes(t))) continue;
+  if (regions.length && a.region && !regions.includes(a.region)) continue;
   const b = best.get(k);
   if (!b || (a.summary || "").length > (b.summary || "").length) best.set(k, a);
 }
@@ -40,7 +41,7 @@ webpush.setVapidDetails(`https://${owner}.github.io`, pub, priv);
 let ok = 0;
 for (const a of picks) {
   const k = a.cluster || a.id;
-  const payload = JSON.stringify({ title: a.title, body: `${a.source}${a.coverage > 1 ? ` · ${a.coverage} outlets` : ""}${a.summary ? " — " + a.summary : ""}`.slice(0, 240), url: a.url, tag: k, image: a.image });
+  const payload = JSON.stringify({ title: (a.place ? a.place + " · " : "") + a.title, body: `${a.source}${a.coverage > 1 ? ` · ${a.coverage} outlets` : ""}${a.summary ? " — " + a.summary : ""}`.slice(0, 240), url: a.url, tag: k, image: a.image });
   try { await webpush.sendNotification(sub, payload, { TTL: 3600, urgency: "high", topic: k.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) }); sent[k] = now; ok++; }
   catch (e) {
     console.log(`Push failed (${e.statusCode || e.message}).`);

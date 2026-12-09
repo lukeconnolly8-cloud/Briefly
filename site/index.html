@@ -144,6 +144,14 @@ body.big .li h4{font-size:20px}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
 .hot{flex:none;border:0;display:inline-flex;align-items:center;gap:4px;background:linear-gradient(120deg,rgba(255,45,85,.16),rgba(255,154,61,.16));color:var(--a2);font-weight:800;font-size:11.5px;padding:3px 8px;border-radius:999px}
 .sp{flex:1}
+.rg{flex:none;display:inline-block;font:800 10.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.04em;padding:3px 5px;border-radius:6px;color:var(--ink2);background:var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
+.li time .rg{margin-top:6px}
+.slide .rg{color:#fff;background:rgba(255,255,255,.18);box-shadow:none}
+.rgrid{display:flex;flex-wrap:wrap;gap:8px}
+.rp{height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--card);box-shadow:var(--shadow);font-weight:700;font-size:14px;color:var(--ink2);display:inline-flex;align-items:center;gap:8px}
+.rp .rg{background:var(--card2)}
+.rp[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rp[aria-pressed=true] .rg{background:rgba(127,127,127,.25);color:inherit;box-shadow:none}
 .act{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;color:var(--mute);margin:-6px -4px}
 .act[aria-pressed=true]{color:var(--acc)}
 .act[aria-pressed=true] svg{fill:currentColor;animation:pop .4s var(--spring)}
@@ -279,8 +287,10 @@ const TOPICS=[["world","World","#0a84ff"],["politics","Politics","#5e5ce6"],["bu
 const T=Object.fromEntries(TOPICS.map(([k,n,c])=>[k,{n,c}]));
 const DEFAULT=["world","ai","tech","science","space","climate","sport"];
 const TABS=["live","home","saved","topics"];
+const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canada","US"],["latam","Latin America","LA"],["mideast","Middle East","ME"],["africa","Africa","AF"],["asia","Asia","AS"],["oceania","Oceania","OC"]];
+const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=8;
+const VERSION=9;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
@@ -293,6 +303,7 @@ window.LI=new Set(); /* images already shown once: skip the fade on re-render */
 /* ---------- state ---------- */
 let interests=LS.get("topics",DEFAULT.slice()),saved=LS.get("saved",{}),readIds=new Set(LS.get("read",[])),muted=new Set(LS.get("muted",[]));
 let prefs=LS.get("prefs",{big:false,images:true,breaking:true});
+let regions=LS.get("regions",[]); /* empty = all regions */
 let ui=LS.get("ui2",{tab:"live",filter:"all",scope:"mine"});
 let tab=location.hash.slice(1)||ui.tab||"live",filter=ui.filter||"all",liveScope=ui.scope||"mine",query="",updated=LS.get("updated",null),loading=false,loadedOnce=false;
 let fresh=new Set(),pending=new Set(),unseenLive=0;
@@ -306,7 +317,9 @@ document.body.classList.toggle("big",!!prefs.big);
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(isNaN(m))return"";if(m<1)return"now";if(m<60)return m+"m";const h=Math.round(m/60);return h<24?h+"h":Math.round(h/24)+"d"}
 const hhmm=iso=>new Date(iso).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 const visible=a=>!muted.has(outlet(a.source));
-const mine=a=>(a.topics||[]).some(t=>interests.includes(t));
+const regionOK=a=>!regions.length||!a.region||regions.includes(a.region);
+const mine=a=>(a.topics||[]).some(t=>interests.includes(t))&&regionOK(a);
+const rg=a=>a.place?`<span class="rg" title="${esc(RN[a.region]||"")}">${esc(a.place)}</span>`:"";
 const matchQ=a=>!query||(a.title+" "+a.summary+" "+a.source).toLowerCase().includes(query);
 const all=()=>Object.values(day.items).filter(visible).filter(matchQ);
 const topTopic=a=>(a.topics||[]).slice().sort((x,y)=>interests.includes(y)-interests.includes(x))[0];
@@ -337,7 +350,7 @@ function vLive(){
   const recent=dedupe(pool.filter(a=>Date.now()-new Date(a.published)<3*3600e3&&(a.coverage||1)>=3)).sort((a,b)=>(b.coverage||1)-(a.coverage||1)||b.published.localeCompare(a.published));
   const br=query?null:recent[0];
   let html=seg+`<div class="meta" style="margin:8px 2px 0">${lastHour} in the last hour · ${srcs} sources</div>`;
-  if(br){const sib=siblings(br);html+=`<article class="brk"><div><div class="lbl"><span>Breaking</span>${hotBtn(br,sib)}</div>${link(br,`<h2>${esc(br.title)}</h2>`)}<div class="meta">${srcHtml(br)}<span>· ${esc(ago(br.published))}</span><span class="sp"></span>${saveBtn(br)}${shareBtn(br)}</div>${alsoHtml(br,sib)}</div>${br.image&&prefs.images?link(br,img(br,"th")):""}</article>`}
+  if(br){const sib=siblings(br);html+=`<article class="brk"><div><div class="lbl"><span>Breaking</span>${rg(br)}${hotBtn(br,sib)}</div>${link(br,`<h2>${esc(br.title)}</h2>`)}<div class="meta">${srcHtml(br)}<span>· ${esc(ago(br.published))}</span><span class="sp"></span>${saveBtn(br)}${shareBtn(br)}</div>${alsoHtml(br,sib)}</div>${br.image&&prefs.images?link(br,img(br,"th")):""}</article>`}
   const byC=new Map();for(const a of list.slice().reverse()){const k=a.cluster||a.id;if(!byC.has(k))byC.set(k,{...a});else if(!byC.get(k).image&&a.image)byC.get(k).image=a.image}
   const rows=[...byC.values()].sort((a,b)=>b.published.localeCompare(a.published));
   html+=`<div class="tl stag">`;let cur="",i=0;
@@ -347,7 +360,7 @@ function vLive(){
     if(label!==cur){html+=`${cur?"</section>":""}<section class="grp"><div class="hour" style="--i:${i}"><span>${esc(label)}</span></div>`;cur=label}
     const sib=siblings(a),t=topTopic(a);
     html+=`<article class="li${readIds.has(a.id)?" read":""}${fresh.has(a.id)?" new":""}${(a.coverage||1)>=3?" big":""}" style="--i:${i++}" data-id="${esc(a.id)}">
-      <time>${esc(hhmm(a.published).replace(/\s?[AP]M$/i,""))}<small>${esc(ago(a.published))}</small></time>
+      <time>${esc(hhmm(a.published).replace(/\s?[AP]M$/i,""))}<small>${esc(ago(a.published))}</small>${rg(a)}</time>
       <div class="body">${link(a,`<h4>${fresh.has(a.id)?'<span class="newtag">NEW</span>':""}${esc(a.title)}</h4>`)}
         <div class="meta">${srcHtml(a)}${sib.length?hotBtn(a,sib):t?`<span class="tag" style="--c:${T[t]?.c||"#888"}">${esc(T[t]?.n||t)}</span>`:""}<span class="sp"></span>${saveBtn(a)}</div>${alsoHtml(a,sib)}</div>
       ${a.image&&prefs.images?link(a,img(a,"th")):"<span></span>"}</article>`;
@@ -357,7 +370,7 @@ function vLive(){
 function story(a,opts={}){
   const sib=opts.noSib?[]:siblings(a);
   return`<article class="story${readIds.has(a.id)?" read":""}" data-id="${esc(a.id)}"><div>
-  <div class="tags">${tagHtml(a)}</div>${link(a,`<h4>${esc(a.title)}</h4>${a.summary?`<p>${esc(a.summary)}</p>`:""}`)}
+  <div class="tags">${rg(a)}${tagHtml(a)}</div>${link(a,`<h4>${esc(a.title)}</h4>${a.summary?`<p>${esc(a.summary)}</p>`:""}`)}
   <div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${hotBtn(a,sib)}<span class="sp"></span>${saveBtn(a)}${shareBtn(a)}</div></div>
   ${a.image&&prefs.images?link(a,img(a,"th")):"<span></span>"}${alsoHtml(a,sib)}</article>`;
 }
@@ -369,7 +382,7 @@ function vHome(){
   if(!loadedOnce&&!list.length)return chips+skeleton();
   if(!list.length)return chips+(query?empty("No matches","Try another word."):empty("Nothing flagged yet today","Add more topics in Settings, or check Live for everything."));
   const heroes=query?[]:(prefs.images?list.filter(a=>a.image):list).slice(0,5),rest=list.filter(a=>!heroes.includes(a)).slice(0,60);
-  const hero=heroes.length?`<div class="hero" id="hero">${heroes.map(a=>`<a class="slide" href="${esc(safe(a.url))}" target="_blank" rel="noopener" data-open="${esc(a.id)}" style="--c:${T[topTopic(a)]?.c||"#ff2d55"}">${prefs.images&&a.image?`<img class="im${LI.has(a.image)?" ok":""}" src="${esc(safe(a.image))}" alt="" referrerpolicy="no-referrer" decoding="async" onload="this.classList.add('ok');LI.add(this.getAttribute('src'));if(this.naturalWidth<600)this.parentNode.classList.add('lowres')" onerror="this.remove()">`:""}<div class="acts">${saveBtn(a)}${shareBtn(a)}</div><div class="in"><div class="tags">${tagHtml(a)}</div><h2>${esc(a.title)}</h2>${a.summary?`<p>${esc(a.summary)}</p>`:""}<div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${a.coverage>1?`<span>· ${a.coverage} outlets</span>`:""}</div></div></a>`).join("")}</div><div class="dots" id="dots">${heroes.length>1?heroes.map((_,i)=>`<span class="${i?"":"on"}"></span>`).join(""):""}</div>`:"";
+  const hero=heroes.length?`<div class="hero" id="hero">${heroes.map(a=>`<a class="slide" href="${esc(safe(a.url))}" target="_blank" rel="noopener" data-open="${esc(a.id)}" style="--c:${T[topTopic(a)]?.c||"#ff2d55"}">${prefs.images&&a.image?`<img class="im${LI.has(a.image)?" ok":""}" src="${esc(safe(a.image))}" alt="" referrerpolicy="no-referrer" decoding="async" onload="this.classList.add('ok');LI.add(this.getAttribute('src'));if(this.naturalWidth<600)this.parentNode.classList.add('lowres')" onerror="this.remove()">`:""}<div class="acts">${saveBtn(a)}${shareBtn(a)}</div><div class="in"><div class="tags">${rg(a)}${tagHtml(a)}</div><h2>${esc(a.title)}</h2>${a.summary?`<p>${esc(a.summary)}</p>`:""}<div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${a.coverage>1?`<span>· ${a.coverage} outlets</span>`:""}</div></div></a>`).join("")}</div><div class="dots" id="dots">${heroes.length>1?heroes.map((_,i)=>`<span class="${i?"":"on"}"></span>`).join(""):""}</div>`:"";
   return chips+hero+(rest.length?`<div class="sect"><h3>${query?"Results":"Top stories"}</h3><span>${list.length} today</span></div><div class="list surface stag">${rest.map((a,i)=>story(a).replace('<article class="story',`<article style="--i:${i}" class="story`)).join("")}</div>`:"");
 }
 function vSaved(){
@@ -379,8 +392,12 @@ function vSaved(){
 function vTopics(){
   const n={};Object.values(day.items).forEach(a=>(a.topics||[]).forEach(t=>n[t]=(n[t]||0)+1));
   const outlets=[...new Set(Object.values(day.items).map(a=>outlet(a.source)))].sort();
+  const rc={};Object.values(day.items).forEach(a=>{if(a.region)rc[a.region]=(rc[a.region]||0)+1});
   return`${vNotify()}<div class="sect"><h3>Your interests</h3><span id="pickedN">${interests.length} picked</span></div>
   <div class="tgrid">${TOPICS.map(([k,nm,c])=>`<button class="tp" data-t="${k}" aria-pressed="${interests.includes(k)}" style="--c:${c}"><span class="ic"><i></i></span><span class="ck"></span><b>${esc(nm)}</b><small>${n[k]||0} today</small></button>`).join("")}</div>
+  <div class="sect"><h3>Regions</h3><span id="regN">${regions.length?regions.length+" picked":"All"}</span></div>
+  <div class="rgrid"><button class="rp" data-rall aria-pressed="${!regions.length}">All regions</button>${REGIONS.map(([k,nm,c])=>`<button class="rp" data-r="${k}" aria-pressed="${regions.includes(k)}"><span class="rg">${c}</span>${esc(nm)}<small style="color:inherit;opacity:.6;font-weight:600">${rc[k]||0}</small></button>`).join("")}</div>
+  <p class="note">Pick regions to narrow For You, Live and alerts. Stories without a clear place (tech, science…) always show.</p>
   <div class="sect"><h3>Reading</h3></div>
   <div class="group surface">
     <label class="opt"><span>Larger text</span><input type="checkbox" class="sw" data-pref="big" ${prefs.big?"checked":""}></label>
@@ -391,7 +408,7 @@ function vTopics(){
   <div class="group surface">${outlets.map(o=>`<label class="opt"><span class="meta" style="font-size:15px"><span class="src"><span class="av" style="--sc:${hueOf(o)}">${esc(o[0])}</span>${esc(o)}</span></span><input type="checkbox" class="sw" data-src="${esc(o)}" ${muted.has(o)?"":"checked"}></label>`).join("")||'<div class="opt">Sources appear once stories load.</div>'}</div>
   <div class="sect"><h3>Reset</h3></div>
   <div class="group surface"><button class="opt danger" id="resetAll">Reset to defaults</button></div>
-  <p class="note">Resets topics, sources, reading and alert options. Keeps your saved stories and your notification connection.</p>
+  <p class="note">Resets topics, regions, sources, reading and alert options. Keeps your saved stories and your notification connection.</p>
   <p class="note">Free and private: no AI, no accounts, no tracking. Stories refresh about every 10 minutes from public RSS feeds; this phone keeps today's and clears them at midnight.<br>Version ${VERSION}</p>`;
 }
 /* ---------- notifications ---------- */
@@ -400,7 +417,7 @@ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.sta
 const pushOK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0));
-function pushCode(){if(!pushSub||!pushKeys)return"";return btoa(JSON.stringify({v:1,sub:pushSub,pub:pushKeys.pub,priv:pushKeys.priv,topics:interests,min:notif.min,quiet:notif.quiet,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/London"}))}
+function pushCode(){if(!pushSub||!pushKeys)return"";return btoa(JSON.stringify({v:1,sub:pushSub,pub:pushKeys.pub,priv:pushKeys.priv,topics:interests,regions,min:notif.min,quiet:notif.quiet,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/London"}))}
 async function enablePush(){
   try{
     const perm=await Notification.requestPermission();
@@ -464,7 +481,7 @@ async function doLoad(manual){
     const r=await fetch("data/news.json?t="+Date.now(),{cache:"no-store",signal:ctl.signal});clearTimeout(to);if(!r.ok)throw 0;
     const d=await r.json();
     const had=Object.keys(day.items).length>0,newOnes=[];
-    for(const a of d.items||[]){if(dayKey(a.published)!==day.key)continue;const old=day.items[a.id];if(!old){if(had)newOnes.push(a);changed=true}else if(old.coverage!==a.coverage||old.image!==a.image)changed=true;day.items[a.id]=a}
+    for(const a of d.items||[]){if(dayKey(a.published)!==day.key)continue;const old=day.items[a.id];if(!old){if(had)newOnes.push(a);changed=true}else if(old.coverage!==a.coverage||old.image!==a.image||old.place!==a.place)changed=true;day.items[a.id]=a}
     relevant=newOnes.filter(a=>mine(a)&&visible(a));
     newOnes.forEach(a=>{fresh.add(a.id);setTimeout(()=>fresh.delete(a.id),180000)});
     if(relevant.length){
@@ -508,10 +525,14 @@ document.addEventListener("click",async e=>{
   if(b=t.closest("[data-open]")){readIds.add(b.dataset.open);LS.set("read",[...readIds]);setTimeout(()=>b.closest(".li,.story")?.classList.add("read"),500);return}
   if(b=t.closest("[data-f]")){filter=b.dataset.f;saveUI();render(true);return}
   if(b=t.closest("[data-scope]")){if(liveScope===b.dataset.scope)return;liveScope=b.dataset.scope;saveUI();const s=document.querySelector(".segc");if(s)s.dataset.v=liveScope;setTimeout(()=>render(true),180);return}
+  if(t.closest("[data-rall]")||(b=t.closest("[data-r]"))){
+    if(b&&b.dataset.r){const k=b.dataset.r;regions=regions.includes(k)?regions.filter(x=>x!==k):[...regions,k];if(regions.length===REGIONS.length)regions=[]}else regions=[];
+    LS.set("regions",regions);document.querySelectorAll("[data-r]").forEach(x=>x.setAttribute("aria-pressed",regions.includes(x.dataset.r)));document.querySelector("[data-rall]")?.setAttribute("aria-pressed",!regions.length);
+    const n=$("regN");if(n)n.textContent=regions.length?regions.length+" picked":"All";const ta=$("pcode");if(ta)ta.value=pushCode();return}
   if(b=t.closest("[data-t]")){const k=b.dataset.t;interests=interests.includes(k)?interests.filter(x=>x!==k):[...interests,k];LS.set("topics",interests);b.setAttribute("aria-pressed",interests.includes(k));const s=$("pickedN");if(s)s.textContent=interests.length+" picked";const ta=$("pcode");if(ta)ta.value=pushCode();return}
   if(b=t.closest("#resetAll")){
     if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Tap again to reset everything";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Reset to defaults"}},4000);return}
-    interests=DEFAULT.slice();prefs={big:false,images:true,breaking:true};muted=new Set();notif={min:4,quiet:true};filter="all";liveScope="mine";
+    interests=DEFAULT.slice();prefs={big:false,images:true,breaking:true};muted=new Set();regions=[];LS.set("regions",[]);notif={min:4,quiet:true};filter="all";liveScope="mine";
     LS.set("topics",interests);LS.set("prefs",prefs);LS.set("muted",[]);LS.set("notif",notif);saveUI();document.body.classList.remove("big");
     window.scrollTo({top:0,behavior:"smooth"});render(true);toast(pushSub?"Reset · copy your notification code again":"Settings reset to defaults");return}
 });

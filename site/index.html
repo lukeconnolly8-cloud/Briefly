@@ -290,9 +290,8 @@ function vSaved(){
 function vTopics(){
   const n={};Object.values(day.items).forEach(a=>(a.topics||[]).forEach(t=>n[t]=(n[t]||0)+1));
   const outlets=[...new Set(Object.values(day.items).map(a=>outlet(a.source)))].sort();
-  return`<div class="sect" style="margin-top:8px"><h3>Your interests</h3><span>${interests.length} picked</span></div>
+  return`${vNotify()}<div class="sect"><h3>Your interests</h3><span>${interests.length} picked</span></div>
   <div class="tgrid">${TOPICS.map(([k,nm,c])=>`<button class="tp" data-t="${k}" aria-pressed="${interests.includes(k)}" style="--c:${c}"><span class="ic"><i></i></span><span class="ck"></span><b>${esc(nm)}</b><small>${n[k]||0} today</small></button>`).join("")}</div>
-  ${vNotify()}
   <div class="sect"><h3>Reading</h3></div>
   <div class="group">
     <label class="opt"><span>Larger text</span><input type="checkbox" class="sw" data-pref="big" ${prefs.big?"checked":""}></label>
@@ -302,7 +301,7 @@ function vTopics(){
   <div class="sect"><h3>Sources</h3><span>${outlets.length-[...muted].filter(o=>outlets.includes(o)).length} on</span></div>
   <div class="group">${outlets.map(o=>`<label class="opt"><span class="src"><span class="av" style="--sc:${hueOf(o)}">${esc(o[0])}</span>${esc(o)}</span><input type="checkbox" class="sw" data-src="${esc(o)}" ${muted.has(o)?"":"checked"}></label>`).join("")||'<div class="opt">Sources appear once stories load.</div>'}</div>
   <div class="group" style="margin-top:16px"><button class="opt" id="resetT" style="width:100%;border:0;background:none;color:var(--acc)">Reset interests</button></div>
-  <p class="note">Free and private: no AI, no accounts, no tracking. Stories refresh about every 10 minutes from public RSS feeds; this phone keeps today's and clears them at midnight. Open in Safari → Share → Add to Home Screen.</p>`;
+  <p class="note">Free and private: no AI, no accounts, no tracking. Stories refresh about every 10 minutes from public RSS feeds; this phone keeps today's and clears them at midnight. Open in Safari → Share → Add to Home Screen.<br>Version 6</p>`;
 }
 /* ---------- notifications ---------- */
 let notif=LS.get("notif",{min:4,quiet:true}),pushSub=LS.get("pushsub",null),pushKeys=LS.get("pushkeys",null);
@@ -334,7 +333,7 @@ function vNotify(){
       <div class="btnrow"><button class="btn2" id="pushCopy">Copy code &amp; open GitHub</button><button class="btn2 alt" id="pushTest">Test</button><button class="btn2 alt" id="pushOff">Turn off</button></div>
       <ol class="steps"><li>Tap <b>Copy code &amp; open GitHub</b>.</li><li>In <b>Name</b> type <b>BRIEFLY_PUSH</b>, paste into <b>Secret</b>, tap <b>Add secret</b>. Done.</li></ol>
       <p class="note" style="margin:8px 0 0">Changed your topics or these options? Copy the code again and update the secret. Keep the code private: it lets anyone send alerts to this phone.</p></div>`;
-  return`<div class="sect"><h3>Notifications</h3>${pushSub?'<span>On</span>':""}</div><div class="group">${body}</div>`;
+  return`<div class="sect" style="margin-top:8px"><h3>Notifications</h3>${pushSub?'<span>On</span>':""}</div><div class="group">${body}</div>`;
 }
 document.addEventListener("click",async e=>{
   const t=e.target;

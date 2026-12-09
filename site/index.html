@@ -331,8 +331,8 @@ function vNotify(){
     <label class="opt"><span>Quiet overnight<small>No alerts 11pm–7am</small></span><input type="checkbox" class="sw" id="quiet" ${notif.quiet?"checked":""}></label>
     <div class="wide"><span style="font-weight:700">Your notification code</span>
       <textarea class="code" id="pcode" readonly>${esc(pushCode())}</textarea>
-      <div class="btnrow"><button class="btn2" id="pushCopy">Copy code</button><button class="btn2 alt" id="pushTest">Test</button><button class="btn2 alt" id="pushOff">Turn off</button></div>
-      <ol class="steps"><li>Tap <b>Copy code</b>.</li><li>On GitHub open your <b>Briefly</b> repo → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b> → <b>New repository secret</b>.</li><li>Name it <b>BRIEFLY_PUSH</b>, paste the code, tap <b>Add secret</b>.</li></ol>
+      <div class="btnrow"><button class="btn2" id="pushCopy">Copy code &amp; open GitHub</button><button class="btn2 alt" id="pushTest">Test</button><button class="btn2 alt" id="pushOff">Turn off</button></div>
+      <ol class="steps"><li>Tap <b>Copy code &amp; open GitHub</b>.</li><li>In <b>Name</b> type <b>BRIEFLY_PUSH</b>, paste into <b>Secret</b>, tap <b>Add secret</b>. Done.</li></ol>
       <p class="note" style="margin:8px 0 0">Changed your topics or these options? Copy the code again and update the secret. Keep the code private: it lets anyone send alerts to this phone.</p></div>`;
   return`<div class="sect"><h3>Notifications</h3>${pushSub?'<span>On</span>':""}</div><div class="group">${body}</div>`;
 }
@@ -341,7 +341,10 @@ document.addEventListener("click",async e=>{
   if(t.closest("#pushOn"))return enablePush();
   if(t.closest("#pushOff"))return disablePush();
   if(t.closest("[data-min]")){notif.min=+t.closest("[data-min]").dataset.min;LS.set("notif",notif);render();return}
-  if(t.closest("#pushCopy")){const c=pushCode();try{await navigator.clipboard.writeText(c);toast("Code copied")}catch(err){const ta=$("pcode");ta.focus();ta.select();toast("Select all and copy")}return}
+  if(t.closest("#pushCopy")){const c=pushCode();let copied=false;try{await navigator.clipboard.writeText(c);copied=true}catch(err){const ta=$("pcode");ta.focus();ta.select();copied=document.execCommand&&document.execCommand("copy")}
+    if(!copied){toast("Select all and copy the code first");return}
+    toast("Code copied. Opening GitHub…");const owner=location.hostname.split(".")[0],repo=location.pathname.split("/").filter(Boolean)[0]||"Briefly";
+    setTimeout(()=>{location.href=`https://github.com/${owner}/${repo}/settings/secrets/actions/new`},600);return}
   if(t.closest("#pushTest")){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("Briefly test",{body:"Notifications work on this phone.",icon:"icon-192.png",data:{url:"./#live"}});}catch(err){toast("Test failed: "+(err.message||err))}return}
 });
 document.addEventListener("change",e=>{if(e.target.id==="quiet"){notif.quiet=e.target.checked;LS.set("notif",notif);const ta=$("pcode");if(ta)ta.value=pushCode()}});

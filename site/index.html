@@ -225,7 +225,8 @@ const outlet=s=>String(s||"").split(" ")[0];
 /* ---------- state ---------- */
 let interests=LS.get("topics",DEFAULT.slice()),saved=LS.get("saved",{}),readIds=new Set(LS.get("read",[])),muted=new Set(LS.get("muted",[]));
 let prefs=LS.get("prefs",{big:false,images:true,breaking:true});
-let tab=location.hash.slice(1)||"home",filter="all",liveScope="mine",query="",updated=LS.get("updated",null),loading=false,loadedOnce=false;
+let ui=LS.get("ui",{tab:"home",filter:"all",scope:"mine"});
+let tab=location.hash.slice(1)||ui.tab||"home",filter=ui.filter||"all",liveScope=ui.scope||"mine",query="",updated=LS.get("updated",null),loading=false,loadedOnce=false;
 let fresh=new Set(),pendingLive=[],unseenLive=0;
 let day=LS.get("day",{key:dayKey(new Date()),items:{}});
 function rollDay(){const k=dayKey(new Date());if(day.key!==k){day={key:k,items:{}};readIds.clear();LS.set("read",[]);LS.set("day",day)}}
@@ -300,8 +301,10 @@ function vTopics(){
   </div>
   <div class="sect"><h3>Sources</h3><span>${outlets.length-[...muted].filter(o=>outlets.includes(o)).length} on</span></div>
   <div class="group">${outlets.map(o=>`<label class="opt"><span class="src"><span class="av" style="--sc:${hueOf(o)}">${esc(o[0])}</span>${esc(o)}</span><input type="checkbox" class="sw" data-src="${esc(o)}" ${muted.has(o)?"":"checked"}></label>`).join("")||'<div class="opt">Sources appear once stories load.</div>'}</div>
-  <div class="group" style="margin-top:16px"><button class="opt" id="resetT" style="width:100%;border:0;background:none;color:var(--acc)">Reset interests</button></div>
-  <p class="note">Free and private: no AI, no accounts, no tracking. Stories refresh about every 10 minutes from public RSS feeds; this phone keeps today's and clears them at midnight. Open in Safari → Share → Add to Home Screen.<br>Version 6</p>`;
+  <div class="sect"><h3>Reset</h3></div>
+  <div class="group"><button class="opt" id="resetAll" style="width:100%;border:0;background:none;color:var(--acc)">Reset to defaults</button></div>
+  <p class="note">Resets topics, sources, reading and alert options. Keeps your saved stories and your notification connection.</p>
+  <p class="note">Free and private: no AI, no accounts, no tracking. Stories refresh about every 10 minutes from public RSS feeds; this phone keeps today's and clears them at midnight. Open in Safari → Share → Add to Home Screen.<br>Version 7</p>`;
 }
 /* ---------- notifications ---------- */
 let notif=LS.get("notif",{min:4,quiet:true}),pushSub=LS.get("pushsub",null),pushKeys=LS.get("pushkeys",null);
@@ -390,7 +393,8 @@ async function load(manual){
 }
 
 /* ---------- interactions ---------- */
-function go(v){tab=v;query="";$("q").value="";$("search").classList.remove("open");if(v==="live"){unseenLive=0;pendingLive=[]}history.replaceState(null,"","#"+v);render();window.scrollTo(0,0)}
+const saveUI=()=>LS.set("ui",{tab,filter,scope:liveScope});
+function go(v){tab=v;saveUI();query="";$("q").value="";$("search").classList.remove("open");if(v==="live"){unseenLive=0;pendingLive=[]}history.replaceState(null,"","#"+v);render();window.scrollTo(0,0)}
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;if(b.dataset.v===tab){window.scrollTo({top:0,behavior:"smooth"});return}go(b.dataset.v)});
 document.addEventListener("click",async e=>{
   const t=e.target;let b;
@@ -398,10 +402,14 @@ document.addEventListener("click",async e=>{
   if(b=t.closest("[data-share]")){e.preventDefault();const a=day.items[b.dataset.share]||saved[b.dataset.share];if(!a)return;try{if(navigator.share)await navigator.share({title:a.title,url:a.url});else{await navigator.clipboard.writeText(a.url);toast("Link copied")}}catch(err){}return}
   if(b=t.closest("[data-also]")){e.preventDefault();$("also-"+b.dataset.also)?.classList.toggle("open");return}
   if(b=t.closest("[data-open]")){readIds.add(b.dataset.open);LS.set("read",[...readIds]);setTimeout(()=>b.closest(".story")?.classList.add("read"),400);return}
-  if(b=t.closest("[data-f]")){filter=b.dataset.f;render();return}
-  if(b=t.closest("[data-scope]")){liveScope=b.dataset.scope;render();return}
+  if(b=t.closest("[data-f]")){filter=b.dataset.f;saveUI();render();return}
+  if(b=t.closest("[data-scope]")){liveScope=b.dataset.scope;saveUI();render();return}
   if(b=t.closest("[data-t]")){const k=b.dataset.t;interests=interests.includes(k)?interests.filter(x=>x!==k):[...interests,k];LS.set("topics",interests);b.setAttribute("aria-pressed",interests.includes(k));const s=document.querySelector(".sect span");if(s)s.textContent=interests.length+" picked";return}
-  if(t.closest("#resetT")){interests=DEFAULT.slice();LS.set("topics",interests);render();toast("Interests reset");return}
+  if(b=t.closest("#resetAll")){
+    if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Tap again to reset everything";b.style.fontWeight="800";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Reset to defaults";b.style.fontWeight=""}},4000);return}
+    interests=DEFAULT.slice();prefs={big:false,images:true,breaking:true};muted=new Set();notif={min:4,quiet:true};filter="all";liveScope="mine";
+    LS.set("topics",interests);LS.set("prefs",prefs);LS.set("muted",[]);LS.set("notif",notif);saveUI();document.body.classList.remove("big");
+    render();window.scrollTo(0,0);toast(pushSub?"Reset. Copy your notification code again to update alerts.":"Settings reset to defaults");return}
   if(t.closest("#showNew")){pendingLive=[];render();window.scrollTo({top:0,behavior:"smooth"});return}
 });
 document.addEventListener("change",e=>{
@@ -428,6 +436,7 @@ setInterval(()=>{if(!document.hidden)load()},60000);
 setInterval(status,30000);
 
 render();load();
+try{navigator.storage?.persist?.()}catch(e){}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>

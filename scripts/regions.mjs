@@ -1,7 +1,7 @@
 // Works out where a story is from or about, from place names, people and institutions in the headline/summary.
 // Each entry: [code shown in the app, region group, words that point to it]
 const P = [
-  ["UK","uk","UK|U\\.K\\.|Britain|British|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|London|Manchester|Birmingham|Liverpool|Glasgow|Edinburgh|Cardiff|Belfast|Leeds|Bristol|Westminster|Downing Street|Starmer|Reeves|Badenoch|Farage|Reform UK|Labour|Tory|Tories|Conservatives|Lib Dems?|NHS|Ofcom|Ofsted|Bank of England|FTSE|HMRC|Met Police|King Charles|Prince William|Buckingham Palace"],
+  ["UK","uk","UK|U\\.K\\.|Britain|British|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|London|Manchester|Birmingham|Liverpool|Glasgow|Edinburgh|Cardiff|Belfast|Leeds|Bristol|Westminster|Downing Street|Starmer|Reeves|Badenoch|Farage|Reform UK|Labour|Tory|Tories|Conservatives|Lib Dems?|NHS|Ofcom|Ofsted|Bank of England|FTSE|HMRC|Met Police|King Charles|Prince William|Buckingham Palace|BBC licence|licence fee|BBC levy|council tax|Commons|House of Lords|MPs?|Holyrood|Senedd|Stormont|Ofgem|Ofwat|DVLA|GCSEs?|A-levels?|Royal Mail|Network Rail|HS2|Heathrow|Gatwick|Premier League|Wimbledon|Glastonbury|Channel crossings?|small boats|Universal Credit|junior doctors|Thames"],
   ["IE","europe","Ireland|Irish|Dublin|Taoiseach"],
   ["EU","europe","EU|European Union|European Commission|Brussels|Eurozone|von der Leyen|European Parliament|ECB|NATO"],
   ["FR","europe","France|French|Paris|Macron|Marseille|Lyon|Élysée|Elysee"],
@@ -89,9 +89,20 @@ const RX = P.map(([code, region, words]) => [code, region, new RegExp(`(?:^|[^\\
 export const REGIONS = { uk: "UK", europe: "Europe", namerica: "US & Canada", latam: "Latin America", mideast: "Middle East", africa: "Africa", asia: "Asia", oceania: "Oceania" };
 
 // Title counts first (it's what the story is about); the summary breaks ties. Returns {place, region} or {}.
-export function placeOf(title, summary = "", fallback) {
+// Section paths in article links that give the place away (Guardian, BBC, Sky, NPR...)
+const URLS = [
+  [/theguardian\.com\/(uk-news|politics|society|education|money)\//, "UK", "uk"], [/theguardian\.com\/us-news\//, "US", "namerica"],
+  [/theguardian\.com\/australia-news\//, "AU", "oceania"], [/theguardian\.com\/world\/(ukraine)\//, "UA", "europe"],
+  [/theguardian\.com\/world\/(gaza|israel)\//, "IL", "mideast"], [/theguardian\.com\/world\/(europe-news)\//, "EU", "europe"],
+  [/bbc\.co(\.uk|m)\/news\/(uk|uk-[a-z-]+|education|health|politics)-?\d*/, "UK", "uk"], [/bbc\.co(\.uk|m)\/news\/world-us-canada/, "US", "namerica"],
+  [/bbc\.co(\.uk|m)\/news\/world-europe/, "EU", "europe"], [/bbc\.co(\.uk|m)\/news\/world-middle-east/, "ME", "mideast"],
+  [/bbc\.co(\.uk|m)\/news\/world-africa/, "AF", "africa"], [/bbc\.co(\.uk|m)\/news\/world-asia/, "AS", "asia"],
+  [/bbc\.co(\.uk|m)\/news\/world-latin-america/, "LA", "latam"], [/bbc\.co(\.uk|m)\/news\/world-australia/, "AU", "oceania"],
+];
+export function placeOf(title, summary = "", fallback, url = "") {
   const hit = text => { let best = null; for (const [code, region, rx] of RX) { const m = rx.exec(text); if (m && (!best || m.index < best.i)) best = { place: code, region, i: m.index }; } return best; };
   const h = hit(title) || hit(summary);
   if (h) return { place: h.place, region: h.region };
+  for (const [rx, place, region] of URLS) if (rx.test(url)) return { place, region };
   return fallback ? { place: fallback.place, region: fallback.region } : {};
 }

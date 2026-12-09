@@ -235,6 +235,36 @@ background:radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--c) 70%,#f
 .hbars{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:34px}
 .hbars i{display:block;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--ink) 16%,transparent);min-height:2px;transform-origin:bottom;animation:grow .6s var(--ease) both}
 .hbars i.now{background:var(--grad)}
+.hbars .hb{display:block;border:0;padding:0;height:calc(var(--v,0) * 100%);min-height:3px;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--ink) 18%,transparent);transform-origin:bottom;animation:grow .6s var(--ease) both;position:relative;transition:background .25s,opacity .25s,height .4s var(--ease)}
+.hbars .hb::after{content:"";position:absolute;inset:-14px -2px -6px}
+.hbars .hb.now{background:var(--grad)}
+.hbars .hb.fut{height:2px;background:color-mix(in srgb,var(--ink) 6%,transparent);animation:none}
+.hbars .hb:disabled{opacity:.6}
+.hbars.sel .hb{opacity:.3}.hbars.sel .hb[aria-pressed=true]{opacity:1;background:var(--grad)}
+.mix button,.mix i{display:block;border:0;padding:0;background:var(--c);min-width:6px;transform-origin:left;animation:growx .7s var(--ease) both;transition:opacity .25s,transform .25s}
+.mix.sel>*{opacity:.25}.mix.sel [aria-pressed=true]{opacity:1}
+.leg button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:3px 6px;margin:-3px -6px;border-radius:8px;font:inherit;color:inherit}
+.leg button b{font-weight:800;color:var(--mute)}
+.leg.sel button{opacity:.45}.leg.sel button[aria-pressed=true]{opacity:1;background:var(--card2)}
+.rgl button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 5px;border-radius:10px;border:0;background:var(--card2);font-size:12.5px;font-weight:800;color:var(--ink2)}
+.rgl .rg{box-shadow:none;background:var(--card)}
+.rgl.sel button{opacity:.45}.rgl.sel button[aria-pressed=true]{opacity:1;background:var(--ink);color:var(--bg)}
+.rgl button[aria-pressed=true] .rg{background:rgba(127,127,127,.3);color:inherit}
+/* filter chips + sort */
+.fbar{margin:14px 0 2px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;animation:up .3s var(--ease)}
+.fc{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 11px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800}
+.fc i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.fc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:.7}
+.fc.clr{background:none;color:var(--acc);padding:0 8px}
+.fcount{margin-left:auto;align-self:center;font-size:12.5px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+.fchips{align-items:center}
+.sortc{position:relative;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));padding:3px;border-radius:12px;background:var(--card2)}
+.sortc[data-n="3"]{--n:3}
+.sortc .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.12);transform:translateX(calc(var(--k) * 100%));transition:transform .38s var(--spring)}
+.sortc button{position:relative;z-index:1;border:0;background:none;height:32px;font-weight:700;font-size:13px;color:var(--mute)}
+.sortc button[aria-pressed=true]{color:var(--ink)}
+.sortc button:active{transform:none}
 .hbars i.fut{background:color-mix(in srgb,var(--ink) 6%,transparent);height:2px!important}
 @keyframes grow{from{transform:scaleY(0)}}
 .hax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -398,7 +428,7 @@ const TABS=["live","home","saved","topics"];
 const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canada","US"],["latam","Latin America","LA"],["mideast","Middle East","ME"],["africa","Africa","AF"],["asia","Asia","AS"],["oceania","Oceania","OC"]];
 const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=13;
+const VERSION=14;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
@@ -458,27 +488,41 @@ const empty=(t,s)=>`<div class="empty surface"><b>${esc(t)}</b>${esc(s)}</div>`;
 const skeleton=()=>'<div class="sk"></div>'.repeat(5);
 
 /* ---------- views ---------- */
+/* Live filters (tap the glance card) and sort order */
+let lf={hour:null,topic:null,place:null};
+let liveSort=LS.get("liveSort","new"),homeSort=LS.get("homeSort","top");
+const LSORTS=[["new","Newest"],["cov","Most covered"],["old","Oldest"]],HSORTS=[["top","Top"],["new","Newest"],["cov","Most covered"]];
+const anyF=()=>lf.hour!=null||lf.topic!=null||lf.place!=null;
+const passF=a=>(lf.topic==null||(a.topics||[]).includes(lf.topic))&&(lf.place==null||a.place===lf.place)&&(lf.hour==null||(dayKey(a.published)===day.key&&new Date(a.published).getHours()===lf.hour));
+const hourName=h=>new Date(2000,0,1,h).toLocaleTimeString([],{hour:"numeric"});
+const sortCtl=(opts,cur,key)=>`<div class="sortc" data-n="${opts.length}" style="--k:${Math.max(0,opts.findIndex(o=>o[0]===cur))}"><span class="thumb"></span>${opts.map(([k,n])=>`<button data-sort="${key}:${k}" aria-pressed="${cur===k}">${n}</button>`).join("")}</div>`;
 function vLive(){
   const pool=all().filter(a=>liveScope==="all"||mine(a));
-  const list=pool.slice().sort((a,b)=>b.published.localeCompare(a.published)).slice(0,250);
+  const list=pool.slice().sort((a,b)=>b.published.localeCompare(a.published)).slice(0,300);
   const hourAgo=Date.now()-3600e3,lastHour=list.filter(a=>new Date(a.published)>hourAgo).length,srcs=new Set(list.map(a=>outlet(a.source))).size;
   const seg=`<div class="segc" data-v="${liveScope}"><span class="thumb"></span><button data-scope="mine" aria-pressed="${liveScope==="mine"}">My interests</button><button data-scope="all" aria-pressed="${liveScope==="all"}">Everything</button></div>`;
   if(!loadedOnce&&!list.length)return seg+skeleton();
   if(!list.length)return seg+(query?empty("No matches","Try another word."):empty("Quiet so far","New stories land here as they're published."));
-  /* breaking: most-covered story in the last 3 hours */
-  const recent=dedupe(pool.filter(a=>Date.now()-new Date(a.published)<3*3600e3&&(a.coverage||1)>=3)).sort((a,b)=>(b.coverage||1)-(a.coverage||1)||b.published.localeCompare(a.published));
-  const br=query?null:recent[0];
-  let html=seg+(query?"":glance(pool,lastHour,srcs));
-  if(br){const sib=siblings(br);html+=`<article class="brk"><div><div class="lbl"><span>Breaking</span>${hotBtn(br,sib)}</div>${link(br,`<h2>${esc(br.title)}</h2>`)}<div class="meta">${srcHtml(br)}<span>· ${esc(ago(br.published))}</span></div>${alsoHtml(br,sib)}</div>${pic(br)}</article>`}
+  /* one row per story; earliest report marks when it broke, borrow a picture from another outlet if needed */
   const byC=new Map();for(const a of list.slice().reverse()){const k=a.cluster||a.id;if(!byC.has(k))byC.set(k,{...a});else if(!byC.get(k).image&&a.image)byC.get(k).image=a.image}
-  const rows=[...byC.values()].sort((a,b)=>b.published.localeCompare(a.published));
-  html+=`<div class="tl stag">`;let cur="",i=0;
+  const all1=[...byC.values()],shown=all1.filter(passF);
+  const recent=all1.filter(a=>Date.now()-new Date(a.published)<3*3600e3&&(a.coverage||1)>=3).sort((a,b)=>(b.coverage||1)-(a.coverage||1)||b.published.localeCompare(a.published));
+  const br=query||anyF()||liveSort!=="new"?null:recent[0];
+  let html=seg+(query?"":glance(pool,lastHour,srcs));
+  /* filter chips + sort */
+  const chips=[lf.topic!=null?["topic",T[lf.topic]?.n||lf.topic,T[lf.topic]?.c]:null,lf.place!=null?["place",lf.place]:null,lf.hour!=null?["hour",hourName(lf.hour)+" hour"]:null].filter(Boolean);
+  html+=`<div class="fbar">${chips.length?`<div class="fchips">${chips.map(([k,n,c])=>`<button class="fc" data-clr="${k}"${c?` style="--c:${c}"`:""}>${c?"<i></i>":""}${esc(n)}<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>`).join("")}<button class="fc clr" data-clr="all">Clear all</button><span class="fcount">${shown.length} of ${all1.length}</span></div>`:""}${sortCtl(LSORTS,liveSort,"live")}</div>`;
+  if(br){const sib=siblings(br);html+=`<article class="brk"><div><div class="lbl"><span>Breaking</span>${hotBtn(br,sib)}</div>${link(br,`<h2>${esc(br.title)}</h2>`)}<div class="meta">${srcHtml(br)}<span>· ${esc(ago(br.published))}</span></div>${alsoHtml(br,sib)}</div>${pic(br)}</article>`}
+  if(!shown.length)return html+empty("Nothing matches these filters","Tap a chip above to remove it.");
+  const rows=shown.sort(liveSort==="cov"?(a,b)=>(b.coverage||1)-(a.coverage||1)||b.published.localeCompare(a.published):liveSort==="old"?(a,b)=>a.published.localeCompare(b.published):(a,b)=>b.published.localeCompare(a.published));
+  html+=`<div class="tl stag" id="tl">`;let cur="",i=0;
   for(const a of rows){
     if(br&&(a.cluster||a.id)===(br.cluster||br.id))continue;
-    const d=new Date(a.published),label=d>hourAgo?"Last hour":d.toLocaleTimeString([],{hour:"numeric"});
-    if(label!==cur){html+=`${cur?"</section>":""}<section class="grp"><div class="hour" style="--i:${i}"><span>${esc(label)}</span></div>`;cur=label}
+    const d=new Date(a.published);
+    if(liveSort!=="cov"){const label=d>hourAgo?"Last hour":d.toLocaleTimeString([],{hour:"numeric"});
+      if(label!==cur){html+=`${cur?"</section>":""}<section class="grp"><div class="hour" style="--i:${i}"><span>${esc(label)}</span></div>`;cur=label}}
     const sib=siblings(a),t=topTopic(a);
-    html+=`<article class="li${readIds.has(a.id)?" read":""}${fresh.has(a.id)?" new":""}${(a.coverage||1)>=3?" big":""}" style="--i:${i++}" data-id="${esc(a.id)}">
+    html+=`<article class="li${readIds.has(a.id)?" read":""}${fresh.has(a.id)?" new":""}${(a.coverage||1)>=3?" big":""}" style="--i:${i++}" data-id="${esc(a.id)}" data-pl="${esc(a.place||"")}" data-tp="${esc((a.topics||[]).join(" "))}" data-h="${d.getHours()}" data-cov="${a.coverage||1}" data-ts="${esc(a.published)}">
       <time>${esc(hhmm(a.published).replace(/\s?[AP]M$/i,""))}<small>${esc(ago(a.published))}</small></time>
       <div class="body">${link(a,`<h4>${fresh.has(a.id)?'<span class="newtag">NEW</span>':""}${esc(a.title)}</h4>`)}
         <div class="meta">${srcHtml(a)}${sib.length?hotBtn(a,sib):t?`<span class="tag" style="--c:${T[t]?.c||"#888"}">${esc(T[t]?.n||t)}</span>`:""}</div>${alsoHtml(a,sib)}</div>
@@ -490,21 +534,21 @@ let glanceOpen=LS.get("glance",true);
 function glance(pool,lastHour,srcs){
   const now=new Date(),h=now.getHours(),per=Array(24).fill(0);
   const stories=dedupe(pool);
-  for(const a of pool){const d=new Date(a.published);if(dayKey(d)===day.key)per[d.getHours()]++}
+  for(const a of stories){const d=new Date(a.published);if(dayKey(d)===day.key)per[d.getHours()]++}
   const mx=Math.max(1,...per);
-  const bars=per.map((n,i)=>`<i class="${i===h?"now":i>h?"fut":""}" style="height:${i>h?2:Math.max(4,Math.round(n/mx*100))}%;animation-delay:${i*18}ms" title="${i}:00 · ${n}"></i>`).join("");
+  const bars=per.map((n,i)=>i>h?`<i class="hb fut"></i>`:`<button class="hb${i===h?" now":""}" data-gh="${i}" aria-pressed="${lf.hour===i}" aria-label="${hourName(i)}: ${n} stories" style="--v:${Math.max(.06,n/mx)};animation-delay:${i*18}ms"${n?"":" disabled"}></button>`).join("");
   const tc={};stories.forEach(a=>{const t=topTopic(a);if(t)tc[t]=(tc[t]||0)+1});
-  const tops=Object.entries(tc).sort((a,b)=>b[1]-a[1]),total=tops.reduce((s,[,n])=>s+n,0)||1,show=tops.slice(0,4),other=tops.slice(4).reduce((s,[,n])=>s+n,0);
-  const segs=[...show.map(([t,n])=>[T[t]?.c||"#888",n,T[t]?.n||t]),...(other?[["#8b8b96",other,"Other"]]:[])];
-  const mix=segs.map(([c,n],i)=>`<i style="--c:${c};flex:${n};animation-delay:${i*60}ms"></i>`).join("");
-  const leg=segs.map(([c,n,nm])=>`<span><i style="--c:${c}"></i>${esc(nm)} ${Math.round(n/total*100)}%</span>`).join("");
+  const tops=Object.entries(tc).sort((a,b)=>b[1]-a[1]),total=tops.reduce((s,[,n])=>s+n,0)||1,show=tops.slice(0,5);
+  const mix=show.map(([t,n],i)=>`<button data-gt="${t}" aria-pressed="${lf.topic===t}" aria-label="${esc(T[t]?.n||t)}" style="--c:${T[t]?.c||"#888"};flex:${n};animation-delay:${i*60}ms"></button>`).join("")+(tops.length>5?`<i style="--c:#8b8b96;flex:${tops.slice(5).reduce((s,[,n])=>s+n,0)}"></i>`:"");
+  const leg=show.map(([t,n])=>`<button data-gt="${t}" aria-pressed="${lf.topic===t}"><i style="--c:${T[t]?.c||"#888"}"></i>${esc(T[t]?.n||t)} <b>${Math.round(n/total*100)}%</b></button>`).join("");
   const rc={};stories.forEach(a=>{if(a.place)rc[a.place]=(rc[a.place]||0)+1});
-  const regs=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([p,n])=>`<span><span class="rg">${esc(p)}</span>${n}</span>`).join("");
+  const regs=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([p,n])=>`<button data-gp="${esc(p)}" aria-pressed="${lf.place===p}"><span class="rg">${esc(p)}</span>${n}</button>`).join("");
+  const sel=lf.hour!=null?`${hourName(lf.hour)} · ${per[lf.hour]} stories`:`${stories.length} today`;
   return`<section class="glance surface${glanceOpen?"":" closed"}" id="glance"><button class="gh" id="glanceT"><b>Today at a glance</b><span>${lastHour} in last hour · ${srcs} sources<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
   <div class="gb"><div>
-    <div class="gk"><span>Stories by hour</span><span>${stories.length} today</span></div><div class="hbars">${bars}</div><div class="hax"><span>00</span><span>06</span><span>12</span><span>18</span><span>Now</span></div>
-    ${segs.length?`<div class="gk"><span>Topic mix</span></div><div class="mix">${mix}</div><div class="leg">${leg}</div>`:""}
-    ${regs?`<div class="gk"><span>Most covered places</span></div><div class="rgl">${regs}</div>`:""}
+    <div class="gk"><span>Stories by hour · tap to filter</span><span>${esc(sel)}</span></div><div class="hbars${lf.hour!=null?" sel":""}">${bars}</div><div class="hax"><span>00</span><span>06</span><span>12</span><span>18</span><span>Now</span></div>
+    ${show.length?`<div class="gk"><span>Topic mix</span></div><div class="mix${lf.topic!=null?" sel":""}">${mix}</div><div class="leg${lf.topic!=null?" sel":""}">${leg}</div>`:""}
+    ${regs?`<div class="gk"><span>Most covered places</span></div><div class="rgl${lf.place!=null?" sel":""}">${regs}</div>`:""}
   </div></div></section>`;
 }
 function story(a,opts={}){
@@ -517,13 +561,13 @@ function story(a,opts={}){
 function vHome(){
   const pool=all().filter(mine),topicsHere=interests.filter(t=>pool.some(a=>a.topics?.includes(t)));
   if(filter!=="all"&&!topicsHere.includes(filter))filter="all";
-  const list=dedupe(pool.filter(a=>filter==="all"||a.topics?.includes(filter))).sort((a,b)=>score(b)-score(a));
+  const list=dedupe(pool.filter(a=>filter==="all"||a.topics?.includes(filter))).sort(homeSort==="new"?(a,b)=>b.published.localeCompare(a.published):homeSort==="cov"?(a,b)=>(b.coverage||1)-(a.coverage||1)||score(b)-score(a):(a,b)=>score(b)-score(a));
   const chips=`<div class="chiprow"><button class="fchip" data-f="all" aria-pressed="${filter==="all"}">All</button>${topicsHere.map(t=>`<button class="fchip" data-f="${t}" aria-pressed="${filter===t}" style="--c:${T[t].c}"><i></i>${esc(T[t].n)}</button>`).join("")}</div>`;
   if(!loadedOnce&&!list.length)return chips+skeleton();
   if(!list.length)return chips+(query?empty("No matches","Try another word."):empty("Nothing flagged yet today","Add more topics in Settings, or check Live for everything."));
   const heroes=query?[]:(prefs.images?list.filter(a=>a.image):list).slice(0,5),rest=list.filter(a=>!heroes.includes(a)).slice(0,60);
   const hero=heroes.length?`<div class="hero" id="hero">${heroes.map(a=>`<a class="slide" href="${esc(safe(a.url))}" target="_blank" rel="noopener" data-open="${esc(a.id)}" style="--c:${T[topTopic(a)]?.c||"#ff2d55"}">${prefs.images&&a.image?`<img class="im${LI.has(a.image)?" ok":""}" src="${esc(safe(a.image))}" alt="" referrerpolicy="no-referrer" decoding="async" onload="this.classList.add('ok');LI.add(this.getAttribute('src'));if(this.naturalWidth<600)this.parentNode.classList.add('lowres')" onerror="this.remove()">`:""}${a.place?`<span class="ov rg">${esc(a.place)}</span>`:""}${moreBtn(a)}<div class="in"><div class="tags">${tagHtml(a)}</div><h2>${esc(a.title)}</h2>${a.summary?`<p>${esc(a.summary)}</p>`:""}<div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${a.coverage>1?`<span>· ${a.coverage} outlets</span>`:""}</div></div></a>`).join("")}</div><div class="dots" id="dots">${heroes.length>1?heroes.map((_,i)=>`<span class="${i?"":"on"}"></span>`).join(""):""}</div>`:"";
-  return chips+hero+(rest.length?`<div class="sect"><h3>${query?"Results":"Top stories"}</h3><span>${list.length} today</span></div><div class="list surface stag">${rest.map((a,i)=>story(a).replace('<article class="story',`<article style="--i:${i}" class="story`)).join("")}</div>`:"");
+  return chips+hero+(rest.length?`<div class="sect"><h3>${query?"Results":"Top stories"}</h3><span>${list.length} today</span></div>${sortCtl(HSORTS,homeSort,"home")}<div style="height:10px"></div><div class="list surface stag">${rest.map((a,i)=>story(a).replace('<article class="story',`<article style="--i:${i}" class="story`)).join("")}</div>`:"");
 }
 function vSaved(){
   const list=Object.values(saved).filter(matchQ).sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)));
@@ -650,7 +694,7 @@ async function doLoad(manual){
 /* ---------- interactions ---------- */
 const saveUI=()=>LS.set("ui2",{tab,filter,scope:liveScope});
 function go(v){
-  if(v!==tab)stopAuto();
+  if(v!==tab){stopAuto();lf={hour:null,topic:null,place:null}}
   if(v===tab){window.scrollTo({top:0,behavior:"smooth"});return}
   tab=v;saveUI();query="";$("q").value="";$("search").classList.remove("open");
   if(v==="live"){unseenLive=0}
@@ -671,6 +715,13 @@ document.addEventListener("click",async e=>{
   if(b=t.closest("[data-more]")){e.preventDefault();e.stopPropagation();openSheet(b.dataset.more);return}
   if(b=t.closest("[data-act]")){e.preventDefault();sheetAct(b.dataset.act);return}
   if(t.closest("#sbg")||t.closest("#shc")){closeSheet();return}
+  if(b=t.closest("[data-gh]")){const h=+b.dataset.gh;lf.hour=lf.hour===h?null:h;refilter(true);return}
+  if(b=t.closest("[data-gt]")){const k=b.dataset.gt;lf.topic=lf.topic===k?null:k;refilter(true);return}
+  if(b=t.closest("[data-gp]")){const k=b.dataset.gp;lf.place=lf.place===k?null:k;refilter(true);return}
+  if(b=t.closest("[data-clr]")){const k=b.dataset.clr;if(k==="all")lf={hour:null,topic:null,place:null};else lf[k]=null;refilter();return}
+  if(b=t.closest("[data-sort]")){const [w,k]=b.dataset.sort.split(":");const box=b.closest(".sortc"),opts=w==="live"?LSORTS:HSORTS;
+    if(w==="live"){if(liveSort===k)return;liveSort=k;LS.set("liveSort",k)}else{if(homeSort===k)return;homeSort=k;LS.set("homeSort",k)}
+    box.style.setProperty("--k",opts.findIndex(o=>o[0]===k));box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));setTimeout(refilter,200);return}
   if(t.closest("#glanceT")){glanceOpen=!glanceOpen;LS.set("glance",glanceOpen);$("glance")?.classList.toggle("closed",!glanceOpen);return}
   if(b=t.closest("[data-save]")){e.preventDefault();e.stopPropagation();const id=b.dataset.save;if(saved[id]){delete saved[id];toast("Removed from Saved")}else{const a=day.items[id];if(!a)return;saved[id]={...a,savedAt:new Date().toISOString()};toast("Saved")}LS.set("saved",saved);document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(x=>x.setAttribute("aria-pressed",!!saved[id]));if(tab==="saved")render(false);return}
   if(b=t.closest("[data-share]")){e.preventDefault();e.stopPropagation();const a=day.items[b.dataset.share]||saved[b.dataset.share];if(!a)return;try{if(navigator.share)await navigator.share({title:a.title,url:a.url});else{await navigator.clipboard.writeText(a.url);toast("Link copied")}}catch(err){}return}
@@ -700,6 +751,10 @@ function toggleSearch(){const s=$("search");const open=!s.classList.contains("op
 $("searchBtn").onclick=toggleSearch;$("searchBtn2").onclick=toggleSearch;
 let qt;$("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{query=e.target.value.trim().toLowerCase();render(false)},160)});
 
+/* redraw after a filter/sort change: keep the reader's place and animate the list in */
+function refilter(peek){const y=scrollY;render(false);window.scrollTo(0,y);const tl=$("tl")||document.querySelector("#view .list");if(tl){tl.classList.add("stag")}
+  /* bring the first results into view so the change is visible */
+  if(peek){const f=document.querySelector(".fbar");if(f){const r=f.getBoundingClientRect(),want=innerHeight-260;if(r.bottom>want)window.scrollBy({top:r.bottom-want,behavior:"smooth"})}}}
 /* auto-scroll: glide to the next story every few seconds */
 const AUTO_SPEEDS=[5,10,15];
 let auto={state:"off",speed:LS.get("autoSpeed",5),timer:null,lock:null};

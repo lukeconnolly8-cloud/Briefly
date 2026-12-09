@@ -148,6 +148,69 @@ body.big .li h4{font-size:20px}
 .li time .rg{margin-top:6px}
 .slide .rg{color:#fff;background:rgba(255,255,255,.18);box-shadow:none}
 .rgrid{display:flex;flex-wrap:wrap;gap:8px}
+/* picture column: photo or infographic tile, overlays, and the ••• button under it */
+.pic{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.frame{position:relative;display:block;border-radius:14px;overflow:hidden;transition:transform .25s var(--ease)}
+.frame:active{transform:scale(.96)}
+.li .th,.li .gen{width:68px;height:68px}
+.story .th,.story .gen{width:86px;height:86px}
+.brk .th,.brk .gen{width:84px;height:84px}
+.gen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;color:#fff;text-align:center;padding:6px;
+background:radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--c) 70%,#fff 30%),transparent 60%),linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 45%,#000))}
+.gen b{font:800 21px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.03em}
+.gen small{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.9;line-height:1.1}
+.gen.np b{display:none}.gen.np small{font-size:11px}
+.ov{position:absolute;z-index:1}
+.ov.rg{top:5px;left:5px;color:#fff;background:rgba(0,0,0,.55);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ov.cov{bottom:5px;right:5px;display:flex;align-items:center;gap:2px;font:800 10.5px/1 "Inter Tight",system-ui,sans-serif;color:#fff;background:linear-gradient(120deg,#ff2d55,#ff9a3d);padding:3px 5px 3px 4px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ov.cov svg{width:10px;height:10px;fill:currentColor}
+.more{width:44px;height:30px;border:0;background:none;border-radius:10px;color:var(--mute);display:grid;place-items:center}
+.more svg{width:20px;height:20px;fill:currentColor}
+.more:active{background:var(--card2)}
+.slide .more{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.34);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.slide .ov.rg{top:16px;left:16px;font-size:12px;padding:5px 7px}
+/* action sheet */
+.sbg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .3s}
+.sbg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;padding:8px 14px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);transform:translateY(110%);transition:transform .42s cubic-bezier(.2,.9,.25,1)}
+.sheet.on{transform:none}
+.sheet.drag{transition:none}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 12px}
+.shh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:0 4px 12px;border-bottom:.5px solid var(--line)}
+.shh .th,.shh .gen{width:54px;height:54px}
+.shh b{display:block;font-size:15px;line-height:1.25;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shl{display:grid;padding:6px 0}
+.shl button,.shl a{display:flex;align-items:center;gap:14px;height:52px;padding:0 8px;border:0;background:none;border-radius:14px;font-weight:700;font-size:16px;color:var(--ink);text-align:left}
+.shl button:active,.shl a:active{background:var(--card2);transform:none}
+.shl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--acc);flex:none}
+.shl .on svg{fill:currentColor}
+.shc{width:100%;height:50px;border:0;border-radius:15px;background:var(--card2);font-weight:800;font-size:16px;margin-top:4px}
+/* today at a glance */
+.glance{padding:14px 16px;margin:14px 0 4px}
+.gh{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:0;text-align:left}
+.gh b{font-size:15px;font-weight:800}
+.gh span{font-size:12.5px;color:var(--mute);font-weight:700;display:flex;align-items:center;gap:6px}
+.gh svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;transition:transform .35s var(--ease)}
+.glance.closed .gh svg{transform:rotate(-90deg)}
+.gb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s var(--ease)}
+.glance.closed .gb{grid-template-rows:0fr}
+.gb>div{overflow:hidden}
+.gk{font-size:11.5px;font-weight:800;color:var(--mute);letter-spacing:.02em;margin:12px 0 5px;display:flex;justify-content:space-between}
+.hbars{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:34px}
+.hbars i{display:block;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--ink) 16%,transparent);min-height:2px;transform-origin:bottom;animation:grow .6s var(--ease) both}
+.hbars i.now{background:var(--grad)}
+.hbars i.fut{background:color-mix(in srgb,var(--ink) 6%,transparent);height:2px!important}
+@keyframes grow{from{transform:scaleY(0)}}
+.hax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.mix{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px}
+.mix i{display:block;background:var(--c);min-width:4px;transform-origin:left;animation:growx .7s var(--ease) both}
+@keyframes growx{from{transform:scaleX(0)}}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.rgl{display:flex;flex-wrap:wrap;gap:6px}
+.rgl span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px 0 5px;border-radius:9px;background:var(--card2);font-size:12.5px;font-weight:800;color:var(--ink2)}
+.rgl .rg{box-shadow:none;background:var(--card)}
 .rp{height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--card);box-shadow:var(--shadow);font-weight:700;font-size:14px;color:var(--ink2);display:inline-flex;align-items:center;gap:8px}
 .rp .rg{background:var(--card2)}
 .rp[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -279,6 +342,8 @@ nav button[aria-selected=true] svg{transform:translateY(-1px) scale(1.06)}
   <button role="tab" data-v="topics" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </div></nav>
 <div class="toast" id="toast"></div>
+<div class="sbg" id="sbg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Story options"><div class="grab"></div><div class="shh" id="shh"></div><div class="shl" id="shl"></div><button class="shc" id="shc">Cancel</button></div>
 
 <script>
 {
@@ -290,7 +355,7 @@ const TABS=["live","home","saved","topics"];
 const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canada","US"],["latam","Latin America","LA"],["mideast","Middle East","ME"],["africa","Africa","AF"],["asia","Asia","AS"],["oceania","Oceania","OC"]];
 const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=10;
+const VERSION=11;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
@@ -329,6 +394,17 @@ const siblings=a=>Object.values(day.items).filter(b=>b.cluster&&b.cluster===a.cl
 const icon={save:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>'};
 const saveBtn=a=>`<button class="act" data-save="${esc(a.id)}" aria-pressed="${!!saved[a.id]}" aria-label="Save">${icon.save}</button>`;
 const shareBtn=a=>`<button class="act" data-share="${esc(a.id)}" aria-label="Share">${icon.share}</button>`;
+const dots='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const stackIc='<svg viewBox="0 0 12 12"><rect x="1" y="6" width="10" height="5" rx="1.2"/><rect x="2.5" y="3.5" width="7" height="2" rx="1" opacity=".75"/><rect x="4" y="1" width="4" height="2" rx="1" opacity=".5"/></svg>';
+const moreBtn=a=>`<button class="more" data-more="${esc(a.id)}" aria-label="More options">${dots}</button>`;
+/* a story's picture: the photo, or a tile drawn from its region and topic, with region and coverage on top */
+function picture(a){
+  const t=topTopic(a),c=T[t]?.c||"#8b8b96",photo=prefs.images&&a.image;
+  const base=photo?img(a,"th"):`<span class="gen${a.place?"":" np"}" style="--c:${c}"><b>${esc(a.place||"")}</b><small>${esc(T[t]?.n||"News")}</small></span>`;
+  const over=(photo&&a.place?`<span class="ov rg">${esc(a.place)}</span>`:"")+((a.coverage||1)>1?`<span class="ov cov" title="${a.coverage} outlets">${stackIc}${a.coverage}</span>`:"");
+  return base+over;
+}
+const pic=a=>`<div class="pic">${link(a,picture(a),"frame")}${moreBtn(a)}</div>`;
 const img=(a,cls)=>prefs.images&&a.image?`<img class="${cls} im${LI.has(a.image)?" ok":""}" src="${esc(safe(a.image))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok');LI.add(this.getAttribute('src'))" onerror="this.remove()">`:"";
 const link=(a,inner,cls="")=>`<a class="${cls}" href="${esc(safe(a.url))}" target="_blank" rel="noopener" data-open="${esc(a.id)}">${inner}</a>`;
 const alsoHtml=(a,sib)=>sib.length?`<div class="also" id="also-${esc(a.id)}"><div><div class="in">${sib.slice(0,8).map(b=>link(b,`<b>${esc(b.source)}</b><span>${esc(b.title)}</span>`)).join("")}</div></div></div>`:"";
@@ -349,8 +425,8 @@ function vLive(){
   /* breaking: most-covered story in the last 3 hours */
   const recent=dedupe(pool.filter(a=>Date.now()-new Date(a.published)<3*3600e3&&(a.coverage||1)>=3)).sort((a,b)=>(b.coverage||1)-(a.coverage||1)||b.published.localeCompare(a.published));
   const br=query?null:recent[0];
-  let html=seg+`<div class="meta" style="margin:8px 2px 0">${lastHour} in the last hour · ${srcs} sources</div>`;
-  if(br){const sib=siblings(br);html+=`<article class="brk"><div><div class="lbl"><span>Breaking</span>${rg(br)}${hotBtn(br,sib)}</div>${link(br,`<h2>${esc(br.title)}</h2>`)}<div class="meta">${srcHtml(br)}<span>· ${esc(ago(br.published))}</span><span class="sp"></span>${saveBtn(br)}${shareBtn(br)}</div>${alsoHtml(br,sib)}</div>${br.image&&prefs.images?link(br,img(br,"th")):""}</article>`}
+  let html=seg+(query?"":glance(pool,lastHour,srcs));
+  if(br){const sib=siblings(br);html+=`<article class="brk"><div><div class="lbl"><span>Breaking</span>${hotBtn(br,sib)}</div>${link(br,`<h2>${esc(br.title)}</h2>`)}<div class="meta">${srcHtml(br)}<span>· ${esc(ago(br.published))}</span></div>${alsoHtml(br,sib)}</div>${pic(br)}</article>`}
   const byC=new Map();for(const a of list.slice().reverse()){const k=a.cluster||a.id;if(!byC.has(k))byC.set(k,{...a});else if(!byC.get(k).image&&a.image)byC.get(k).image=a.image}
   const rows=[...byC.values()].sort((a,b)=>b.published.localeCompare(a.published));
   html+=`<div class="tl stag">`;let cur="",i=0;
@@ -360,19 +436,40 @@ function vLive(){
     if(label!==cur){html+=`${cur?"</section>":""}<section class="grp"><div class="hour" style="--i:${i}"><span>${esc(label)}</span></div>`;cur=label}
     const sib=siblings(a),t=topTopic(a);
     html+=`<article class="li${readIds.has(a.id)?" read":""}${fresh.has(a.id)?" new":""}${(a.coverage||1)>=3?" big":""}" style="--i:${i++}" data-id="${esc(a.id)}">
-      <time>${esc(hhmm(a.published).replace(/\s?[AP]M$/i,""))}<small>${esc(ago(a.published))}</small>${rg(a)}</time>
+      <time>${esc(hhmm(a.published).replace(/\s?[AP]M$/i,""))}<small>${esc(ago(a.published))}</small></time>
       <div class="body">${link(a,`<h4>${fresh.has(a.id)?'<span class="newtag">NEW</span>':""}${esc(a.title)}</h4>`)}
-        <div class="meta">${srcHtml(a)}${sib.length?hotBtn(a,sib):t?`<span class="tag" style="--c:${T[t]?.c||"#888"}">${esc(T[t]?.n||t)}</span>`:""}<span class="sp"></span>${saveBtn(a)}</div>${alsoHtml(a,sib)}</div>
-      ${a.image&&prefs.images?link(a,img(a,"th")):"<span></span>"}</article>`;
+        <div class="meta">${srcHtml(a)}${sib.length?hotBtn(a,sib):t?`<span class="tag" style="--c:${T[t]?.c||"#888"}">${esc(T[t]?.n||t)}</span>`:""}</div>${alsoHtml(a,sib)}</div>
+      ${pic(a)}</article>`;
   }
   return html+(cur?"</section>":"")+"</div>";
+}
+let glanceOpen=LS.get("glance",true);
+function glance(pool,lastHour,srcs){
+  const now=new Date(),h=now.getHours(),per=Array(24).fill(0);
+  const stories=dedupe(pool);
+  for(const a of pool){const d=new Date(a.published);if(dayKey(d)===day.key)per[d.getHours()]++}
+  const mx=Math.max(1,...per);
+  const bars=per.map((n,i)=>`<i class="${i===h?"now":i>h?"fut":""}" style="height:${i>h?2:Math.max(4,Math.round(n/mx*100))}%;animation-delay:${i*18}ms" title="${i}:00 · ${n}"></i>`).join("");
+  const tc={};stories.forEach(a=>{const t=topTopic(a);if(t)tc[t]=(tc[t]||0)+1});
+  const tops=Object.entries(tc).sort((a,b)=>b[1]-a[1]),total=tops.reduce((s,[,n])=>s+n,0)||1,show=tops.slice(0,4),other=tops.slice(4).reduce((s,[,n])=>s+n,0);
+  const segs=[...show.map(([t,n])=>[T[t]?.c||"#888",n,T[t]?.n||t]),...(other?[["#8b8b96",other,"Other"]]:[])];
+  const mix=segs.map(([c,n],i)=>`<i style="--c:${c};flex:${n};animation-delay:${i*60}ms"></i>`).join("");
+  const leg=segs.map(([c,n,nm])=>`<span><i style="--c:${c}"></i>${esc(nm)} ${Math.round(n/total*100)}%</span>`).join("");
+  const rc={};stories.forEach(a=>{if(a.place)rc[a.place]=(rc[a.place]||0)+1});
+  const regs=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([p,n])=>`<span><span class="rg">${esc(p)}</span>${n}</span>`).join("");
+  return`<section class="glance surface${glanceOpen?"":" closed"}" id="glance"><button class="gh" id="glanceT"><b>Today at a glance</b><span>${lastHour} in last hour · ${srcs} sources<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
+  <div class="gb"><div>
+    <div class="gk"><span>Stories by hour</span><span>${stories.length} today</span></div><div class="hbars">${bars}</div><div class="hax"><span>00</span><span>06</span><span>12</span><span>18</span><span>Now</span></div>
+    ${segs.length?`<div class="gk"><span>Topic mix</span></div><div class="mix">${mix}</div><div class="leg">${leg}</div>`:""}
+    ${regs?`<div class="gk"><span>Most covered places</span></div><div class="rgl">${regs}</div>`:""}
+  </div></div></section>`;
 }
 function story(a,opts={}){
   const sib=opts.noSib?[]:siblings(a);
   return`<article class="story${readIds.has(a.id)?" read":""}" data-id="${esc(a.id)}"><div>
-  <div class="tags">${rg(a)}${tagHtml(a)}</div>${link(a,`<h4>${esc(a.title)}</h4>${a.summary?`<p>${esc(a.summary)}</p>`:""}`)}
-  <div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${hotBtn(a,sib)}<span class="sp"></span>${saveBtn(a)}${shareBtn(a)}</div></div>
-  ${a.image&&prefs.images?link(a,img(a,"th")):"<span></span>"}${alsoHtml(a,sib)}</article>`;
+  <div class="tags">${tagHtml(a)}</div>${link(a,`<h4>${esc(a.title)}</h4>${a.summary?`<p>${esc(a.summary)}</p>`:""}`)}
+  <div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${hotBtn(a,sib)}</div></div>
+  ${pic(a)}${alsoHtml(a,sib)}</article>`;
 }
 function vHome(){
   const pool=all().filter(mine),topicsHere=interests.filter(t=>pool.some(a=>a.topics?.includes(t)));
@@ -382,7 +479,7 @@ function vHome(){
   if(!loadedOnce&&!list.length)return chips+skeleton();
   if(!list.length)return chips+(query?empty("No matches","Try another word."):empty("Nothing flagged yet today","Add more topics in Settings, or check Live for everything."));
   const heroes=query?[]:(prefs.images?list.filter(a=>a.image):list).slice(0,5),rest=list.filter(a=>!heroes.includes(a)).slice(0,60);
-  const hero=heroes.length?`<div class="hero" id="hero">${heroes.map(a=>`<a class="slide" href="${esc(safe(a.url))}" target="_blank" rel="noopener" data-open="${esc(a.id)}" style="--c:${T[topTopic(a)]?.c||"#ff2d55"}">${prefs.images&&a.image?`<img class="im${LI.has(a.image)?" ok":""}" src="${esc(safe(a.image))}" alt="" referrerpolicy="no-referrer" decoding="async" onload="this.classList.add('ok');LI.add(this.getAttribute('src'));if(this.naturalWidth<600)this.parentNode.classList.add('lowres')" onerror="this.remove()">`:""}<div class="acts">${saveBtn(a)}${shareBtn(a)}</div><div class="in"><div class="tags">${rg(a)}${tagHtml(a)}</div><h2>${esc(a.title)}</h2>${a.summary?`<p>${esc(a.summary)}</p>`:""}<div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${a.coverage>1?`<span>· ${a.coverage} outlets</span>`:""}</div></div></a>`).join("")}</div><div class="dots" id="dots">${heroes.length>1?heroes.map((_,i)=>`<span class="${i?"":"on"}"></span>`).join(""):""}</div>`:"";
+  const hero=heroes.length?`<div class="hero" id="hero">${heroes.map(a=>`<a class="slide" href="${esc(safe(a.url))}" target="_blank" rel="noopener" data-open="${esc(a.id)}" style="--c:${T[topTopic(a)]?.c||"#ff2d55"}">${prefs.images&&a.image?`<img class="im${LI.has(a.image)?" ok":""}" src="${esc(safe(a.image))}" alt="" referrerpolicy="no-referrer" decoding="async" onload="this.classList.add('ok');LI.add(this.getAttribute('src'));if(this.naturalWidth<600)this.parentNode.classList.add('lowres')" onerror="this.remove()">`:""}${a.place?`<span class="ov rg">${esc(a.place)}</span>`:""}${moreBtn(a)}<div class="in"><div class="tags">${tagHtml(a)}</div><h2>${esc(a.title)}</h2>${a.summary?`<p>${esc(a.summary)}</p>`:""}<div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span>${a.coverage>1?`<span>· ${a.coverage} outlets</span>`:""}</div></div></a>`).join("")}</div><div class="dots" id="dots">${heroes.length>1?heroes.map((_,i)=>`<span class="${i?"":"on"}"></span>`).join(""):""}</div>`:"";
   return chips+hero+(rest.length?`<div class="sect"><h3>${query?"Results":"Top stories"}</h3><span>${list.length} today</span></div><div class="list surface stag">${rest.map((a,i)=>story(a).replace('<article class="story',`<article style="--i:${i}" class="story`)).join("")}</div>`:"");
 }
 function vSaved(){
@@ -519,6 +616,10 @@ document.addEventListener("click",async e=>{
     toast("Code copied · opening GitHub");const owner=location.hostname.split(".")[0],repo=location.pathname.split("/").filter(Boolean)[0]||"Briefly";
     const first=!LS.get("secretSet",false);LS.set("secretSet",true);setTimeout(()=>{location.href=`https://github.com/${owner}/${repo}/settings/secrets/actions${first?"/new":""}`},700);return}
   if(t.closest("#pushTest")){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("Briefly test",{body:"Notifications work on this phone.",icon:"icon-192.png",data:{url:"./#live"}})}catch(err){toast("Test failed")}return}
+  if(b=t.closest("[data-more]")){e.preventDefault();e.stopPropagation();openSheet(b.dataset.more);return}
+  if(b=t.closest("[data-act]")){e.preventDefault();sheetAct(b.dataset.act);return}
+  if(t.closest("#sbg")||t.closest("#shc")){closeSheet();return}
+  if(t.closest("#glanceT")){glanceOpen=!glanceOpen;LS.set("glance",glanceOpen);$("glance")?.classList.toggle("closed",!glanceOpen);return}
   if(b=t.closest("[data-save]")){e.preventDefault();e.stopPropagation();const id=b.dataset.save;if(saved[id]){delete saved[id];toast("Removed from Saved")}else{const a=day.items[id];if(!a)return;saved[id]={...a,savedAt:new Date().toISOString()};toast("Saved")}LS.set("saved",saved);document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(x=>x.setAttribute("aria-pressed",!!saved[id]));if(tab==="saved")render(false);return}
   if(b=t.closest("[data-share]")){e.preventDefault();e.stopPropagation();const a=day.items[b.dataset.share]||saved[b.dataset.share];if(!a)return;try{if(navigator.share)await navigator.share({title:a.title,url:a.url});else{await navigator.clipboard.writeText(a.url);toast("Link copied")}}catch(err){}return}
   if(b=t.closest("[data-also]")){e.preventDefault();const el=$("also-"+b.dataset.also);if(el)el.classList.toggle("open");return}
@@ -546,6 +647,36 @@ $("refresh").onclick=()=>load(true);
 function toggleSearch(){const s=$("search");const open=!s.classList.contains("open");s.classList.toggle("open",open);if(open){window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>$("q").focus(),250)}else if(query){query="";$("q").value="";render(false)}}
 $("searchBtn").onclick=toggleSearch;$("searchBtn2").onclick=toggleSearch;
 let qt;$("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{query=e.target.value.trim().toLowerCase();render(false)},160)});
+
+/* action sheet: one ••• per story */
+let sheetId=null;
+const shIc={save:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',open:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',also:'<svg viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="8" rx="2"/><path d="M6 8h12M9 4h6"/></svg>',hide:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>'};
+function openSheet(id){
+  const a=day.items[id]||saved[id];if(!a)return;sheetId=id;const sib=siblings(a),o=outlet(a.source);
+  $("shh").innerHTML=`<span class="frame">${picture(a)}</span><div><b>${esc(a.title)}</b><div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span></div></div>`;
+  $("shl").innerHTML=`<button data-act="save" class="${saved[id]?"on":""}">${shIc.save}${saved[id]?"Remove from Saved":"Save for later"}</button>
+    <button data-act="share">${shIc.share}Share…</button><button data-act="copy">${shIc.copy}Copy link</button>
+    <a data-act="open" href="${esc(safe(a.url))}" target="_blank" rel="noopener">${shIc.open}Open article</a>
+    ${sib.length?`<button data-act="also">${shIc.also}See ${sib.length} other outlet${sib.length>1?"s":""}</button>`:""}
+    <button data-act="hide">${shIc.hide}Hide stories from ${esc(o)}</button>`;
+  $("sbg").classList.add("on");$("sheet").classList.add("on");
+}
+function closeSheet(){$("sbg").classList.remove("on");const sh=$("sheet");sh.classList.remove("on","drag");sh.style.transform="";sheetId=null}
+async function sheetAct(act){
+  const id=sheetId,a=day.items[id]||saved[id];if(!a)return closeSheet();
+  if(act==="save"){if(saved[id]){delete saved[id];toast("Removed from Saved")}else{saved[id]={...a,savedAt:new Date().toISOString()};toast("Saved for later")}LS.set("saved",saved);closeSheet();if(tab==="saved")render(false);return}
+  if(act==="share"){closeSheet();try{if(navigator.share)await navigator.share({title:a.title,url:a.url});else{await navigator.clipboard.writeText(a.url);toast("Link copied")}}catch(e){}return}
+  if(act==="copy"){try{await navigator.clipboard.writeText(a.url);toast("Link copied")}catch(e){toast("Couldn't copy")}closeSheet();return}
+  if(act==="open"){readIds.add(id);LS.set("read",[...readIds]);window.open(a.url,"_blank","noopener");closeSheet();return}
+  if(act==="also"){closeSheet();const el=$("also-"+id);if(el){el.classList.add("open");setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"nearest"}),200)}return}
+  if(act==="hide"){const o=outlet(a.source);muted.add(o);LS.set("muted",[...muted]);closeSheet();toast(`Hidden ${o} · undo in Settings → Sources`);render(false);return}
+}
+/* drag the sheet down to dismiss */
+{const sh=$("sheet");let y0=null,dy=0;
+sh.addEventListener("touchstart",e=>{if(e.target.closest(".shl"))return;y0=e.touches[0].clientY;dy=0;sh.classList.add("drag")},{passive:true});
+sh.addEventListener("touchmove",e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
+sh.addEventListener("touchend",()=>{if(y0==null)return;y0=null;sh.classList.remove("drag");if(dy>90)closeSheet();else sh.style.transform=""});}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetId)closeSheet()});
 
 /* compact bar + clear the new-stories pill once the reader is back at the top */
 let ticking=false;

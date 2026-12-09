@@ -290,7 +290,7 @@ const TABS=["live","home","saved","topics"];
 const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canada","US"],["latam","Latin America","LA"],["mideast","Middle East","ME"],["africa","Africa","AF"],["asia","Asia","AS"],["oceania","Oceania","OC"]];
 const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=9;
+const VERSION=10;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
@@ -439,7 +439,7 @@ function vNotify(){
     <div class="wide"><span style="font-weight:700">Your notification code</span>
       <textarea class="code" id="pcode" readonly>${esc(pushCode())}</textarea>
       <div class="btnrow"><button class="btn2" id="pushCopy">Copy code &amp; open GitHub</button><button class="btn2 alt" id="pushTest">Test</button><button class="btn2 alt" id="pushOff">Turn off</button></div>
-      <ol class="steps"><li>Tap <b>Copy code &amp; open GitHub</b>.</li><li>Name it <b>BRIEFLY_PUSH</b>, paste into <b>Secret</b>, tap <b>Add secret</b>.</li></ol>
+      <ol class="steps"><li>Tap <b>Copy code &amp; open GitHub</b>.</li><li>First time: name it <b>BRIEFLY_PUSH</b>, paste, tap <b>Add secret</b>. After that: tap the pencil next to <b>BRIEFLY_PUSH</b>, paste, tap <b>Update secret</b>.</li></ol>
       <p class="note" style="margin:8px 0 0">Changed topics or options? Copy again and update the secret. Keep the code private.</p></div>`;
   return`<div class="sect" style="margin-top:14px"><h3>Notifications</h3>${pushSub?'<span>On</span>':""}</div><div class="group surface">${body}</div>`;
 }
@@ -517,7 +517,7 @@ document.addEventListener("click",async e=>{
   if(t.closest("#pushCopy")){const c=pushCode();let copied=false;try{await navigator.clipboard.writeText(c);copied=true}catch(err){const ta=$("pcode");ta.focus();ta.select();try{copied=document.execCommand("copy")}catch(x){}}
     if(!copied){toast("Select all and copy the code first");return}
     toast("Code copied · opening GitHub");const owner=location.hostname.split(".")[0],repo=location.pathname.split("/").filter(Boolean)[0]||"Briefly";
-    setTimeout(()=>{location.href=`https://github.com/${owner}/${repo}/settings/secrets/actions/new`},700);return}
+    const first=!LS.get("secretSet",false);LS.set("secretSet",true);setTimeout(()=>{location.href=`https://github.com/${owner}/${repo}/settings/secrets/actions${first?"/new":""}`},700);return}
   if(t.closest("#pushTest")){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("Briefly test",{body:"Notifications work on this phone.",icon:"icon-192.png",data:{url:"./#live"}})}catch(err){toast("Test failed")}return}
   if(b=t.closest("[data-save]")){e.preventDefault();e.stopPropagation();const id=b.dataset.save;if(saved[id]){delete saved[id];toast("Removed from Saved")}else{const a=day.items[id];if(!a)return;saved[id]={...a,savedAt:new Date().toISOString()};toast("Saved")}LS.set("saved",saved);document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(x=>x.setAttribute("aria-pressed",!!saved[id]));if(tab==="saved")render(false);return}
   if(b=t.closest("[data-share]")){e.preventDefault();e.stopPropagation();const a=day.items[b.dataset.share]||saved[b.dataset.share];if(!a)return;try{if(navigator.share)await navigator.share({title:a.title,url:a.url});else{await navigator.clipboard.writeText(a.url);toast("Link copied")}}catch(err){}return}

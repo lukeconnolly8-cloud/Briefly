@@ -48,6 +48,30 @@ a{color:inherit;text-decoration:none}
 .bar b{font-size:17px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .top{padding-top:calc(env(safe-area-inset-top) + 14px)}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tools{display:flex;gap:8px;align-items:center}
+.ibtn[data-auto]{color:var(--acc)}
+.ibtn[data-auto].on{background:var(--grad);color:#fff}
+.pulse{position:relative;width:11px;height:11px;border-radius:50%;background:var(--a1);flex:none;margin-top:6px;box-shadow:0 0 12px rgba(255,45,85,.7)}
+.pulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--a1);opacity:0;animation:ring 2s ease-out infinite}
+@keyframes ring{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.sep{opacity:.5}
+/* auto-scroll bar */
+.auto{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:19;display:flex;align-items:center;gap:6px;padding:6px;width:min(calc(100% - 40px),360px);border-radius:22px;background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:.5px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translate(-50%,24px) scale(.96);opacity:0;pointer-events:none;transition:transform .45s var(--spring),opacity .25s}
+.auto.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.auto button{border:0;display:grid;place-items:center;flex:none}
+.auto svg{width:18px;height:18px}
+.ap{width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff}
+.ap svg{fill:currentColor}
+.am{flex:1;display:flex;flex-direction:column;gap:6px;padding:0 4px}
+.am b{font-size:13px;font-weight:800}
+.prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:100%;background:var(--grad);transform-origin:left;transform:scaleX(0)}
+.prog i.run{animation:fill var(--d,5s) linear forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+.as{height:34px;min-width:48px;padding:0 10px;border-radius:12px;background:var(--card2);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.ax{width:34px;height:34px;border-radius:50%;background:none;color:var(--mute)}
+.ax svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.focus{box-shadow:inset 3px 0 0 var(--acc)}
 .date{font-size:13px;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .title{display:flex;align-items:center;gap:12px;margin:2px 0 4px}
 .title h1{font-size:clamp(34px,10vw,44px);line-height:1.02;font-weight:800;letter-spacing:-.035em;margin:0}
@@ -313,22 +337,22 @@ nav button[aria-selected=true]{color:var(--acc)}
 nav button[aria-selected=true] svg{transform:translateY(-1px) scale(1.06)}
 .badge{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;transition:transform .35s var(--spring)}
 .badge[hidden]{display:grid!important;transform:scale(0)}
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.96);opacity:0;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--ink);border:.5px solid var(--line);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:30;transition:transform .4s var(--spring),opacity .25s;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;bottom:calc(144px + env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.96);opacity:0;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--ink);border:.5px solid var(--line);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:30;transition:transform .4s var(--spring),opacity .25s;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow)}
 .toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d55"/><stop offset="1" stop-color="#ff9a3d"/></linearGradient></defs></svg>
-<div class="bar gut" id="bar"><div class="col row"><b id="mini">Live</b><button class="ibtn" id="searchBtn2" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>
+<div class="bar gut" id="bar"><div class="col row"><b id="mini">Live</b><div class="tools"><button class="ibtn" data-auto aria-label="Auto-scroll"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg></button><button class="ibtn" id="searchBtn2" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div></div>
 <div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></div>
 <button class="newpill" id="newpill"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span id="newpillT"></span></button>
 
 <div id="app">
 <header class="gut top"><div class="col">
-  <div class="hrow"><span class="date" id="today"></span><button class="ibtn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
-  <div class="title"><h1 id="bigTitle">Live</h1><span class="onair" id="onair"><i></i>LIVE</span></div>
-  <button class="sub" id="refresh"><span class="dot" id="dot"></span><span id="status">Loading</span></button>
+  <div class="hrow"><div class="title"><h1 id="bigTitle">Live</h1><span class="pulse" id="onair" title="Live"></span></div>
+    <div class="tools"><button class="ibtn" data-auto aria-label="Auto-scroll"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg></button><button class="ibtn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>
+  <button class="sub" id="refresh" aria-label="Refresh"><span class="dot" id="dot"></span><span class="date" id="today"></span><span class="sep">·</span><span id="status">Loading</span></button>
   <div class="search" id="search"><div><input id="q" type="search" placeholder="Search today's stories" autocomplete="off" enterkeyhint="search"></div></div>
 </div></header>
 <main class="gut"><div class="col" id="view"></div></main>
@@ -342,6 +366,12 @@ nav button[aria-selected=true] svg{transform:translateY(-1px) scale(1.06)}
   <button role="tab" data-v="topics" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </div></nav>
 <div class="toast" id="toast"></div>
+<div class="auto" id="auto" role="toolbar" aria-label="Auto-scroll">
+  <button class="ap" id="autoPP" aria-label="Pause"><svg viewBox="0 0 24 24" id="autoIc"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button>
+  <div class="am"><b id="autoLbl">Auto-scroll</b><span class="prog"><i id="autoProg"></i></span></div>
+  <button class="as" id="autoSpeed" aria-label="Change speed">5s</button>
+  <button class="ax" id="autoStop" aria-label="Stop auto-scroll"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
 <div class="sbg" id="sbg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Story options"><div class="grab"></div><div class="shh" id="shh"></div><div class="shl" id="shl"></div><button class="shc" id="shc">Cancel</button></div>
 
@@ -355,7 +385,7 @@ const TABS=["live","home","saved","topics"];
 const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canada","US"],["latam","Latin America","LA"],["mideast","Middle East","ME"],["africa","Africa","AF"],["asia","Asia","AS"],["oceania","Oceania","OC"]];
 const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=11;
+const VERSION=12;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
@@ -561,9 +591,9 @@ function render(animate){
 function status(){
   const live=updated&&Date.now()-new Date(updated)<45*60e3;
   $("dot").classList.toggle("on",!!live&&navigator.onLine!==false);
-  $("status").textContent=loading?"Updating…":navigator.onLine===false?"Offline · showing saved copy":updated?`Updated ${ago(updated)}${ago(updated)==="now"?"":" ago"} · tap to refresh`:"Loading";
+  $("status").textContent=loading?"Updating…":navigator.onLine===false?"Offline · saved copy":updated?`Updated ${ago(updated)}${ago(updated)==="now"?"":" ago"}`:"Loading";
   $("liveBadge").hidden=!unseenLive;$("liveBadge").textContent=unseenLive>99?"99+":unseenLive||"";
-  $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+  $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
   const n=pending.size;$("newpill").classList.toggle("on",n>0&&tab==="live");$("newpillT").textContent=n?`${n} new ${n===1?"story":"stories"}`:"";
 }
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1900)}
@@ -599,6 +629,7 @@ async function doLoad(manual){
 /* ---------- interactions ---------- */
 const saveUI=()=>LS.set("ui2",{tab,filter,scope:liveScope});
 function go(v){
+  if(v!==tab)stopAuto();
   if(v===tab){window.scrollTo({top:0,behavior:"smooth"});return}
   tab=v;saveUI();query="";$("q").value="";$("search").classList.remove("open");
   if(v==="live"){unseenLive=0}
@@ -648,10 +679,51 @@ function toggleSearch(){const s=$("search");const open=!s.classList.contains("op
 $("searchBtn").onclick=toggleSearch;$("searchBtn2").onclick=toggleSearch;
 let qt;$("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{query=e.target.value.trim().toLowerCase();render(false)},160)});
 
+/* auto-scroll: glide to the next story every few seconds */
+const AUTO_SPEEDS=[5,10,15];
+let auto={state:"off",speed:LS.get("autoSpeed",5),timer:null,lock:null};
+const autoItems=()=>[...document.querySelectorAll("#view .brk,#view .li,#view .story,#view .hero")];
+const autoOffset=()=>$("bar").getBoundingClientRect().height+(tab==="live"?46:14);
+function autoTick(){
+  const off=autoOffset(),list=autoItems(),next=list.find(el=>el.getBoundingClientRect().top>off+12);
+  document.querySelectorAll(".focus").forEach(x=>x.classList.remove("focus"));
+  if(!next){stopAuto();toast("You've reached the end");return}
+  window.scrollTo({top:scrollY+next.getBoundingClientRect().top-off,behavior:"smooth"});
+  if(next.matches(".li,.story"))next.classList.add("focus");
+  autoProgress();
+}
+function autoProgress(){const i=$("autoProg");i.classList.remove("run");i.style.setProperty("--d",auto.speed+"s");void i.offsetWidth;i.classList.add("run")}
+function autoUI(){
+  const on=auto.state!=="off",run=auto.state==="run";
+  $("auto").classList.toggle("on",on);
+  document.querySelectorAll("[data-auto]").forEach(b=>{b.classList.toggle("on",on);b.setAttribute("aria-label",on?"Stop auto-scroll":"Auto-scroll");b.querySelector("path")?.setAttribute("d",on?"M7 7h10v10H7z":"M8 5.5v13l10.5-6.5z")});
+  $("autoSpeed").textContent=auto.speed+"s";
+  $("autoLbl").textContent=run?`Next story in ${auto.speed}s`:"Paused · tap play";
+  $("autoPP").setAttribute("aria-label",run?"Pause":"Play");
+  $("autoIc").innerHTML=run?'<rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/>':'<path d="M8 5.5v13l10.5-6.5z"/>';
+  if(!run){const i=$("autoProg");i.classList.remove("run")}
+}
+async function wake(on){try{if(on&&!auto.lock&&navigator.wakeLock){auto.lock=await navigator.wakeLock.request("screen");auto.lock.addEventListener?.("release",()=>{auto.lock=null})}else if(!on&&auto.lock){await auto.lock.release();auto.lock=null}}catch(e){auto.lock=null}}
+function startAuto(){clearInterval(auto.timer);auto.state="run";auto.timer=setInterval(autoTick,auto.speed*1000);autoProgress();autoUI();wake(true)}
+function pauseAuto(){if(auto.state!=="run")return;clearInterval(auto.timer);auto.state="pause";autoUI();wake(false)}
+function stopAuto(){if(auto.state==="off")return;clearInterval(auto.timer);auto.state="off";document.querySelectorAll(".focus").forEach(x=>x.classList.remove("focus"));autoUI();wake(false)}
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("[data-auto]")){auto.state==="off"?(startAuto(),toast(`Auto-scroll on · every ${auto.speed}s`)):stopAuto();return}
+  if(t.closest("#autoPP")){auto.state==="run"?pauseAuto():startAuto();return}
+  if(t.closest("#autoStop")){stopAuto();return}
+  if(t.closest("#autoSpeed")){auto.speed=AUTO_SPEEDS[(AUTO_SPEEDS.indexOf(auto.speed)+1)%AUTO_SPEEDS.length];LS.set("autoSpeed",auto.speed);if(auto.state==="run")startAuto();else autoUI();return}
+});
+/* touching the page pauses it so you can read or tap */
+addEventListener("touchstart",e=>{if(auto.state==="run"&&!e.target.closest("#auto,nav,.tools"))pauseAuto()},{passive:true});
+addEventListener("wheel",()=>pauseAuto(),{passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseAuto()});
+
 /* action sheet: one ••• per story */
 let sheetId=null;
 const shIc={save:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',open:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',also:'<svg viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="8" rx="2"/><path d="M6 8h12M9 4h6"/></svg>',hide:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>'};
 function openSheet(id){
+  pauseAuto();
   const a=day.items[id]||saved[id];if(!a)return;sheetId=id;const sib=siblings(a),o=outlet(a.source);
   $("shh").innerHTML=`<span class="frame">${picture(a)}</span><div><b>${esc(a.title)}</b><div class="meta">${srcHtml(a)}<span>· ${esc(ago(a.published))}</span></div></div>`;
   $("shl").innerHTML=`<button data-act="save" class="${saved[id]?"on":""}">${shIc.save}${saved[id]?"Remove from Saved":"Save for later"}</button>

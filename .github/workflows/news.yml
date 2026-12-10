@@ -2,7 +2,7 @@ name: Refresh news
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may delay runs a little at busy times)
+    - cron: "*/10 * * * *"   # backup only: GitHub often skips these for hours, so each run also starts the next one (see "next" below)
   push:
     branches: [main]
   workflow_dispatch:
@@ -23,7 +23,11 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      started: ${{ steps.mark.outputs.started }}
     steps:
+      - id: mark
+        run: echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -55,3 +59,25 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # Keep the refresh going every ~10 minutes: wait out the rest of the 10 minutes, then start the
+  # next run. A new run (push, schedule or this one) cancels any older one that is still waiting,
+  # so only one chain ever runs. If the chain ever breaks, the schedule above restarts it.
+  next:
+    needs: build-deploy
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write
+    steps:
+      - name: Wait until the next refresh is due
+        run: |
+          started="${{ needs.build-deploy.outputs.started }}"
+          [ -z "$started" ] && started=$(date +%s)
+          wait=$(( started + 540 - $(date +%s) ))
+          [ "$wait" -gt 0 ] && sleep "$wait" || true
+      - name: Start the next refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run news.yml --repo "${{ github.repository }}" --ref main

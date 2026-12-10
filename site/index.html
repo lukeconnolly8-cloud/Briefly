@@ -82,7 +82,7 @@ a{color:inherit;text-decoration:none}
 .sub{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);font-weight:600;padding:2px 0;min-width:0;white-space:nowrap;overflow:hidden}
 #status{overflow:hidden;text-overflow:ellipsis}
 /* refresh pill: ring fills towards the next refresh (about every 10 min) */
-.rpill{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 7px;border-radius:999px;border:0;background:var(--card);box-shadow:var(--shadow);font-size:12.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+.rpill{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;min-width:96px;padding:0 11px 0 7px;border-radius:999px;border:0;background:var(--card);box-shadow:var(--shadow);font-size:12.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
 .ring{width:18px;height:18px;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:3}
 .ring .rt{stroke:var(--line)}
@@ -435,7 +435,7 @@ const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canad
 const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
 const TSHORT={cyber:"Cyber",entertainment:"Film & TV",autos:"Cars",motorsport:"Motor",startups:"Startups",politics:"Politics",business:"Business",economy:"Economy",markets:"Markets",climate:"Climate",football:"Football",science:"Science",culture:"Culture"};
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=15;
+const VERSION=16;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
@@ -605,7 +605,7 @@ function vTopics(){
   <div class="sect"><h3>Reset</h3></div>
   <div class="group surface"><button class="opt danger" id="resetAll">Reset to defaults</button></div>
   <p class="note">Resets topics, regions, sources, reading and alert options. Keeps your saved stories and your notification connection.</p>
-  <p class="note">Free and private: no AI, no accounts, no tracking. Stories refresh about every 10 minutes from public RSS feeds; this phone keeps today's and clears them at midnight.<br>Version ${VERSION}</p>`;
+  <p class="note">Free and private: no AI, no accounts, no tracking. Stories refresh about every minute from public RSS feeds; this phone keeps today's and clears them at midnight.<br>Version ${VERSION}</p>`;
 }
 /* ---------- notifications ---------- */
 let notif=LS.get("notif",{min:4,quiet:true}),pushSub=LS.get("pushsub",null),pushKeys=LS.get("pushkeys",null);
@@ -665,10 +665,10 @@ function status(){
   const newest=vis.reduce((m,a)=>a.published>m?a.published:m,"");
   $("status").textContent=newest?`Last story ${ago(newest)==="now"?"just now":ago(newest)+" ago"}`:(loadedOnce?"No stories yet today":"Loading");
   const age=updated?(Date.now()-new Date(updated))/60000:null,off=navigator.onLine===false;
-  const pill=$("refresh");pill.classList.toggle("busy",loading);pill.classList.toggle("off",off||age==null);pill.classList.toggle("late",!off&&age!=null&&age>20);
-  $("ringF").style.strokeDashoffset=age==null?50.27:(50.27*(1-Math.min(1,age/10))).toFixed(2);
-  $("rtxt").textContent=loading?"Checking…":off?"Offline":age==null?"Refresh":age<1?"Just now":`${ago(updated)} ago`;
-  pill.title=updated?`News refreshed ${ago(updated)} ago · refreshes about every 10 min · tap to check now`:"Tap to check for news";
+  const pill=$("refresh");pill.classList.toggle("busy",loading);pill.classList.toggle("off",off||age==null);pill.classList.toggle("late",!off&&age!=null&&age>5);
+  $("ringF").style.strokeDashoffset=age==null?50.27:(50.27*(1-Math.min(1,age/1.5))).toFixed(2);
+  $("rtxt").textContent=off?"Offline":age==null?"Refresh":age<1?"Just now":`${ago(updated)} ago`;
+  pill.title=updated?`News refreshed ${ago(updated)} ago · refreshes about every minute · tap to check now`:"Tap to check for news";
   $("liveBadge").hidden=!unseenLive;$("liveBadge").textContent=unseenLive>99?"99+":unseenLive||"";
   $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
   const n=pending.size;$("newpill").classList.toggle("on",n>0&&tab==="live");$("newpillT").textContent=n?`${n} new ${n===1?"story":"stories"}`:"";
@@ -680,6 +680,11 @@ let loadP=null;
 function load(manual){if(loadP)return loadP;loadP=doLoad(manual).finally(()=>{loadP=null});return loadP}
 async function doLoad(manual){
   loading=true;status();let changed=rollDay(),relevant=[];
+  /* routine checks first ask the ~100-byte stamp file whether anything changed */
+  if(!manual&&!changed&&loadedOnce&&updated){
+    try{const sr=await fetch("data/stamp.json?t="+Date.now(),{cache:"no-store"});
+      if(sr.ok){const st=await sr.json();if(st.updated===updated){loading=false;status();return}}}catch(e){}
+  }
   try{
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
     const r=await fetch("data/news.json?t="+Date.now(),{cache:"no-store",signal:ctl.signal});clearTimeout(to);if(!r.ok)throw 0;
@@ -694,7 +699,8 @@ async function doLoad(manual){
     }
     if(!loadedOnce)changed=true;
     updated=d.updated;LS.set("day",day);LS.set("updated",updated);
-    if(manual&&!pending.size)toast(relevant.length?`${relevant.length} new for you`:"You're up to date");
+    if(manual&&!pending.size){const nx=Math.round((new Date(updated).getTime()+75000-Date.now())/1000);
+      toast(relevant.length?`${relevant.length} new for you`:nx>20?`Up to date · next update in ~${nx>=90?Math.round(nx/60)+" min":nx+"s"}`:"Up to date · next update any moment")}
   }catch(e){if(manual)toast("Couldn't refresh · showing saved copy")}
   loading=false;loadedOnce=true;
   if(changed){const y=scrollY,h=document.documentElement.scrollHeight;render(false);
@@ -858,7 +864,7 @@ addEventListener("touchend",end);addEventListener("touchcancel",end);}
 
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 addEventListener("online",()=>load());addEventListener("offline",status);
-setInterval(()=>{if(!document.hidden)load()},60000);
+setInterval(()=>{if(!document.hidden)load()},30000);
 setInterval(status,30000);
 
 render(true);load();

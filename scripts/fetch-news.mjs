@@ -126,5 +126,8 @@ for (const it of results) {
 const items = [...seen.values()].sort((a, b) => b.published.localeCompare(a.published)).slice(0, MAX_ITEMS);
 rank(items);
 await mkdir(new URL("../site/data/", import.meta.url), { recursive: true });
-await writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), count: items.length, items }));
+const updatedAt = new Date().toISOString();
+await writeFile(OUT, JSON.stringify({ updated: updatedAt, count: items.length, items }));
+// tiny file the phone checks often; it only downloads news.json when this changes (saves mobile data)
+await writeFile(new URL("../site/data/stamp.json", import.meta.url), JSON.stringify({ updated: updatedAt, count: items.length }));
 console.log(`Wrote ${items.length} stories from ${FEEDS.length} feeds`);

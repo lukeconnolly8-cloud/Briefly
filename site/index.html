@@ -150,7 +150,7 @@ background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) bord
 .tl{position:relative;margin-top:6px}
 .tl.stag>.grp{animation:none}
 .tl.stag .li,.tl.stag .hour{animation:up .45s var(--ease) both;animation-delay:calc(min(var(--i,0),10) * 35ms)}
-.hour{position:sticky;top:calc(env(safe-area-inset-top) + 52px);z-index:5;display:flex;margin:16px 0 4px;pointer-events:none}
+.hour{position:relative;z-index:1;display:flex;margin:16px 0 4px;pointer-events:none}
 .hour span{pointer-events:auto;font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:999px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--ink2);border:.5px solid var(--line)}
 .li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;padding:12px 0 14px}
 .li::before{content:"";position:absolute;left:52px;top:0;bottom:0;width:1.5px;background:linear-gradient(var(--line),var(--line))}
@@ -180,6 +180,7 @@ body.big .li h4{font-size:20px}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
 .hot{flex:none;border:0;display:inline-flex;align-items:center;gap:4px;background:linear-gradient(120deg,rgba(255,45,85,.16),rgba(255,154,61,.16));color:var(--a2);font-weight:800;font-size:11.5px;padding:3px 8px;border-radius:999px}
 .sp{flex:1}
+.sn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .rg{flex:none;display:inline-block;font:800 10.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.04em;padding:3px 5px;border-radius:6px;color:var(--ink2);background:var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
 .li time .rg{margin-top:6px}
 .slide .rg{color:#fff;background:rgba(255,255,255,.18);box-shadow:none}
@@ -197,6 +198,10 @@ background:radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--c) 70%,#f
 .gen small{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.9;line-height:1.1}
 .gen.np b{display:none}.gen.np small{font-size:11px}
 .ov{position:absolute;z-index:1}
+.ov.rg.src{background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75);outline:1px dashed rgba(255,255,255,.0)}
+.ov.rg.src{border:1px dashed rgba(255,255,255,.85);box-shadow:none;padding:2px 4px}
+.gen.src b{font-size:17px;padding:2px 5px;border:1.5px dashed rgba(255,255,255,.8);border-radius:6px}
+.gen small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ov.rg{top:5px;left:5px;color:#fff;background:rgba(0,0,0,.55);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .ov.cov{bottom:5px;right:5px;display:flex;align-items:center;gap:2px;font:800 10.5px/1 "Inter Tight",system-ui,sans-serif;color:#fff;background:linear-gradient(120deg,#ff2d55,#ff9a3d);padding:3px 5px 3px 4px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .ov.cov svg{width:10px;height:10px;fill:currentColor}
@@ -244,7 +249,8 @@ background:radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--c) 70%,#f
 .mix button,.mix i{display:block;border:0;padding:0;background:var(--c);min-width:6px;transform-origin:left;animation:growx .7s var(--ease) both;transition:opacity .25s,transform .25s}
 .mix.sel>*{opacity:.25}.mix.sel [aria-pressed=true]{opacity:1}
 .leg button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:3px 6px;margin:-3px -6px;border-radius:8px;font:inherit;color:inherit}
-.leg button b{font-weight:800;color:var(--mute)}
+.leg button b,.leg .oth b{font-weight:800;color:var(--mute)}
+.leg .oth{display:inline-flex;align-items:center;gap:5px;padding:3px 0}
 .leg.sel button{opacity:.45}.leg.sel button[aria-pressed=true]{opacity:1;background:var(--card2)}
 .rgl button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 5px;border-radius:10px;border:0;background:var(--card2);font-size:12.5px;font-weight:800;color:var(--ink2)}
 .rgl .rg{box-shadow:none;background:var(--card)}
@@ -334,7 +340,7 @@ body.big .story p{font-size:16px}
 
 /* settings */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-.tp{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;border:0;background:var(--card);border-radius:16px;padding:12px 42px 12px 12px;min-height:62px;text-align:left;box-shadow:var(--shadow)}
+.tp{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;align-content:center;border:0;background:var(--card);border-radius:16px;padding:12px 42px 12px 12px;min-height:62px;text-align:left;box-shadow:var(--shadow)}
 .tp .ic{grid-row:1/3;width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--c) 16%,transparent);display:grid;place-items:center}
 .tp .ic i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .tp b{font-size:15px;font-weight:700;line-height:1.2}
@@ -427,20 +433,23 @@ const DEFAULT=["world","ai","tech","science","space","climate","sport"];
 const TABS=["live","home","saved","topics"];
 const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canada","US"],["latam","Latin America","LA"],["mideast","Middle East","ME"],["africa","Africa","AF"],["asia","Asia","AS"],["oceania","Oceania","OC"]];
 const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
+const TSHORT={cyber:"Cyber",entertainment:"Film & TV",autos:"Cars",motorsport:"Motor",startups:"Startups",politics:"Politics",business:"Business",economy:"Economy",markets:"Markets",climate:"Climate",football:"Football",science:"Science",culture:"Culture"};
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=14;
+const VERSION=15;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem("briefly."+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem("briefly."+k,JSON.stringify(v))}catch(e){}}};
 const dayKey=d=>{d=new Date(d);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const hueOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 62% 46%)`};
-const outlet=s=>String(s||"").split(" ")[0];
+const OUTLETS=["Al Jazeera","The Verge","Ars Technica","Sky News","Space.com","ScienceDaily","BleepingComputer","TechCrunch","CoinDesk","Electrek","Guardian","BBC","NPR","CNBC"];
+const outlet=s=>{s=String(s||"");return OUTLETS.find(o=>s===o||s.startsWith(o+" "))||s.split(" ")[0]};
 window.LI=new Set(); /* images already shown once: skip the fade on re-render */
 
 /* ---------- state ---------- */
 let interests=LS.get("topics",DEFAULT.slice()),saved=LS.get("saved",{}),readIds=new Set(LS.get("read",[])),muted=new Set(LS.get("muted",[]));
 let prefs=LS.get("prefs",{big:false,images:true,breaking:true});
+{const fix={Al:"Al Jazeera",The:"The Verge",Ars:"Ars Technica",Sky:"Sky News"};if([...muted].some(m=>fix[m])){muted=new Set([...muted].map(m=>fix[m]||m));LS.set("muted",[...muted])}}
 let regions=LS.get("regions",[]); /* empty = all regions */
 let ui=LS.get("ui2",{tab:"live",filter:"all",scope:"mine"});
 let tab=location.hash.slice(1)||ui.tab||"live",filter=ui.filter||"all",liveScope=ui.scope||"mine",query="",updated=LS.get("updated",null),loading=false,loadedOnce=false;
@@ -453,16 +462,17 @@ document.body.classList.toggle("big",!!prefs.big);
 
 /* ---------- helpers ---------- */
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(isNaN(m))return"";if(m<1)return"now";if(m<60)return m+"m";const h=Math.round(m/60);return h<24?h+"h":Math.round(h/24)+"d"}
-const hhmm=iso=>new Date(iso).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const p2=n=>String(n).padStart(2,"0");
+const hhmm=iso=>{const d=new Date(iso);return p2(d.getHours())+":"+p2(d.getMinutes())};
 const visible=a=>!muted.has(outlet(a.source));
-const regionOK=a=>!regions.length||!a.region||regions.includes(a.region);
+const regionOK=a=>!regions.length||!a.region||a.placeBy==="source"||regions.includes(a.region);
 const mine=a=>(a.topics||[]).some(t=>interests.includes(t))&&regionOK(a);
 const rg=a=>a.place?`<span class="rg" title="${esc(RN[a.region]||"")}">${esc(a.place)}</span>`:"";
 const matchQ=a=>!query||(a.title+" "+a.summary+" "+a.source).toLowerCase().includes(query);
 const all=()=>Object.values(day.items).filter(visible).filter(matchQ);
 const topTopic=a=>(a.topics||[]).slice().sort((x,y)=>interests.includes(y)-interests.includes(x))[0];
 const tagHtml=(a,n=2)=>{const ts=(a.topics||[]).slice().sort((x,y)=>interests.includes(y)-interests.includes(x)).slice(0,n);return ts.map(t=>`<span class="tag" style="--c:${T[t]?.c||"#888"}">${esc(T[t]?.n||t)}</span>`).join("")};
-const srcHtml=a=>`<span class="src"><span class="av" style="--sc:${hueOf(outlet(a.source))}">${esc(outlet(a.source)[0]||"?")}</span>${esc(a.source)}</span>`;
+const srcHtml=a=>`<span class="src"><span class="av" style="--sc:${hueOf(outlet(a.source))}">${esc(outlet(a.source)[0]||"?")}</span><span class="sn">${esc(a.source)}</span></span>`;
 const siblings=a=>Object.values(day.items).filter(b=>b.cluster&&b.cluster===a.cluster&&b.id!==a.id&&outlet(b.source)!==outlet(a.source));
 const icon={save:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>'};
 const saveBtn=a=>`<button class="act" data-save="${esc(a.id)}" aria-pressed="${!!saved[a.id]}" aria-label="Save">${icon.save}</button>`;
@@ -473,8 +483,9 @@ const moreBtn=a=>`<button class="more" data-more="${esc(a.id)}" aria-label="More
 /* a story's picture: the photo, or a tile drawn from its region and topic, with region and coverage on top */
 function picture(a){
   const t=topTopic(a),c=T[t]?.c||"#8b8b96",photo=prefs.images&&a.image;
-  const base=photo?img(a,"th"):`<span class="gen${a.place?"":" np"}" style="--c:${c}"><b>${esc(a.place||"")}</b><small>${esc(T[t]?.n||"News")}</small></span>`;
-  const over=(photo&&a.place?`<span class="ov rg">${esc(a.place)}</span>`:"")+((a.coverage||1)>1?`<span class="ov cov" title="${a.coverage} outlets">${stackIc}${a.coverage}</span>`:"");
+  const src=a.placeBy==="source",tip=src?`From a ${a.place} outlet`:(RN[a.region]||"");
+  const base=photo?img(a,"th"):`<span class="gen${a.place?"":" np"}${src?" src":""}" style="--c:${c}" title="${esc(tip)}"><b>${esc(a.place||"")}</b><small>${esc(TSHORT[t]||T[t]?.n||"News")}</small></span>`;
+  const over=(photo&&a.place?`<span class="ov rg${src?" src":""}" title="${esc(tip)}">${esc(a.place)}</span>`:"")+((a.coverage||1)>1?`<span class="ov cov" title="${a.coverage} outlets">${stackIc}${a.coverage}</span>`:"");
   return base+over;
 }
 const pic=a=>`<div class="pic">${link(a,picture(a),"frame")}${moreBtn(a)}</div>`;
@@ -494,7 +505,7 @@ let liveSort=LS.get("liveSort","new"),homeSort=LS.get("homeSort","top");
 const LSORTS=[["new","Newest"],["cov","Most covered"],["old","Oldest"]],HSORTS=[["top","Top"],["new","Newest"],["cov","Most covered"]];
 const anyF=()=>lf.hour!=null||lf.topic!=null||lf.place!=null;
 const passF=a=>(lf.topic==null||(a.topics||[]).includes(lf.topic))&&(lf.place==null||a.place===lf.place)&&(lf.hour==null||(dayKey(a.published)===day.key&&new Date(a.published).getHours()===lf.hour));
-const hourName=h=>new Date(2000,0,1,h).toLocaleTimeString([],{hour:"numeric"});
+const hourName=h=>p2(h)+":00";
 const sortCtl=(opts,cur,key)=>`<div class="sortc" data-n="${opts.length}" style="--k:${Math.max(0,opts.findIndex(o=>o[0]===cur))}"><span class="thumb"></span>${opts.map(([k,n])=>`<button data-sort="${key}:${k}" aria-pressed="${cur===k}">${n}</button>`).join("")}</div>`;
 function vLive(){
   const pool=all().filter(a=>liveScope==="all"||mine(a));
@@ -519,11 +530,11 @@ function vLive(){
   for(const a of rows){
     if(br&&(a.cluster||a.id)===(br.cluster||br.id))continue;
     const d=new Date(a.published);
-    if(liveSort!=="cov"){const label=d>hourAgo?"Last hour":d.toLocaleTimeString([],{hour:"numeric"});
+    if(liveSort!=="cov"){const label=d>hourAgo?"Last hour":hourName(d.getHours());
       if(label!==cur){html+=`${cur?"</section>":""}<section class="grp"><div class="hour" style="--i:${i}"><span>${esc(label)}</span></div>`;cur=label}}
     const sib=siblings(a),t=topTopic(a);
     html+=`<article class="li${readIds.has(a.id)?" read":""}${fresh.has(a.id)?" new":""}${(a.coverage||1)>=3?" big":""}" style="--i:${i++}" data-id="${esc(a.id)}" data-pl="${esc(a.place||"")}" data-tp="${esc((a.topics||[]).join(" "))}" data-h="${d.getHours()}" data-cov="${a.coverage||1}" data-ts="${esc(a.published)}">
-      <time>${esc(hhmm(a.published).replace(/\s?[AP]M$/i,""))}<small>${esc(ago(a.published))}</small></time>
+      <time>${esc(hhmm(a.published))}<small>${esc(ago(a.published))}</small></time>
       <div class="body">${link(a,`<h4>${fresh.has(a.id)?'<span class="newtag">NEW</span>':""}${esc(a.title)}</h4>`)}
         <div class="meta">${srcHtml(a)}${sib.length?hotBtn(a,sib):t?`<span class="tag" style="--c:${T[t]?.c||"#888"}">${esc(T[t]?.n||t)}</span>`:""}</div>${alsoHtml(a,sib)}</div>
       ${pic(a)}</article>`;
@@ -540,7 +551,8 @@ function glance(pool,lastHour,srcs){
   const tc={};stories.forEach(a=>{const t=topTopic(a);if(t)tc[t]=(tc[t]||0)+1});
   const tops=Object.entries(tc).sort((a,b)=>b[1]-a[1]),total=tops.reduce((s,[,n])=>s+n,0)||1,show=tops.slice(0,5);
   const mix=show.map(([t,n],i)=>`<button data-gt="${t}" aria-pressed="${lf.topic===t}" aria-label="${esc(T[t]?.n||t)}" style="--c:${T[t]?.c||"#888"};flex:${n};animation-delay:${i*60}ms"></button>`).join("")+(tops.length>5?`<i style="--c:#8b8b96;flex:${tops.slice(5).reduce((s,[,n])=>s+n,0)}"></i>`:"");
-  const leg=show.map(([t,n])=>`<button data-gt="${t}" aria-pressed="${lf.topic===t}"><i style="--c:${T[t]?.c||"#888"}"></i>${esc(T[t]?.n||t)} <b>${Math.round(n/total*100)}%</b></button>`).join("");
+  const otherN=tops.slice(5).reduce((s,[,n])=>s+n,0);
+  const leg=show.map(([t,n])=>`<button data-gt="${t}" aria-pressed="${lf.topic===t}"><i style="--c:${T[t]?.c||"#888"}"></i>${esc(T[t]?.n||t)} <b>${Math.round(n/total*100)}%</b></button>`).join("")+(otherN?`<span class="oth"><i style="--c:#8b8b96"></i>Other <b>${Math.round(otherN/total*100)}%</b></span>`:"");
   const rc={};stories.forEach(a=>{if(a.place)rc[a.place]=(rc[a.place]||0)+1});
   const regs=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([p,n])=>`<button data-gp="${esc(p)}" aria-pressed="${lf.place===p}"><span class="rg">${esc(p)}</span>${n}</button>`).join("");
   const sel=lf.hour!=null?`${hourName(lf.hour)} · ${per[lf.hour]} stories`:`${stories.length} today`;
@@ -571,17 +583,17 @@ function vHome(){
 }
 function vSaved(){
   const list=Object.values(saved).filter(matchQ).sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)));
-  return list.length?`<div class="sect"><h3>Reading list</h3><span>${list.length} saved</span></div><div class="list surface stag">${list.map((a,i)=>story(a,{noSib:true}).replace('<article class="story',`<article style="--i:${i}" class="story`)).join("")}</div><p class="note">Saved stories stay after the midnight clear-out.</p>`:empty("Nothing saved","Tap the bookmark on any story to keep it here.");
+  return list.length?`<div class="sect"><h3>Reading list</h3><span>${list.length} saved</span></div><div class="list surface stag">${list.map((a,i)=>story(a,{noSib:true}).replace('<article class="story',`<article style="--i:${i}" class="story`)).join("")}</div><p class="note">Saved stories stay after the midnight clear-out.</p>`:empty("Nothing saved yet","Tap ••• under any story and choose Save for later.");
 }
 function vTopics(){
   const n={};Object.values(day.items).forEach(a=>(a.topics||[]).forEach(t=>n[t]=(n[t]||0)+1));
   const outlets=[...new Set(Object.values(day.items).map(a=>outlet(a.source)))].sort();
   const rc={};Object.values(day.items).forEach(a=>{if(a.region)rc[a.region]=(rc[a.region]||0)+1});
   return`${vNotify()}<div class="sect"><h3>Your interests</h3><span id="pickedN">${interests.length} picked</span></div>
-  <div class="tgrid">${TOPICS.map(([k,nm,c])=>`<button class="tp" data-t="${k}" aria-pressed="${interests.includes(k)}" style="--c:${c}"><span class="ic"><i></i></span><span class="ck"></span><b>${esc(nm)}</b><small>${n[k]||0} today</small></button>`).join("")}</div>
+  <div class="tgrid">${TOPICS.map(([k,nm,c])=>`<button class="tp" data-t="${k}" aria-pressed="${interests.includes(k)}" style="--c:${c}"><span class="ic"><i></i></span><span class="ck"></span><b>${esc(nm).replace("Cybersecurity","Cyber&shy;security").replace("Motorsport","Motor&shy;sport")}</b><small>${n[k]||0} today</small></button>`).join("")}</div>
   <div class="sect"><h3>Regions</h3><span id="regN">${regions.length?regions.length+" picked":"All"}</span></div>
   <div class="rgrid"><button class="rp" data-rall aria-pressed="${!regions.length}">All regions</button>${REGIONS.map(([k,nm,c])=>`<button class="rp" data-r="${k}" aria-pressed="${regions.includes(k)}"><span class="rg">${c}</span>${esc(nm)}<small style="color:inherit;opacity:.6;font-weight:600">${rc[k]||0}</small></button>`).join("")}</div>
-  <p class="note">Pick regions to narrow For You, Live and alerts. Stories without a clear place (tech, science…) always show.</p>
+  <p class="note">Pick regions to narrow For You, Live and alerts. A dashed code means the story names no place, so it shows where the outlet is based.</p>
   <div class="sect"><h3>Reading</h3></div>
   <div class="group surface">
     <label class="opt"><span>Larger text</span><input type="checkbox" class="sw" data-pref="big" ${prefs.big?"checked":""}></label>
@@ -589,7 +601,7 @@ function vTopics(){
     <label class="opt"><span>Badge for big stories<small>Live badge counts stories covered by 3+ outlets</small></span><input type="checkbox" class="sw" data-pref="breaking" ${prefs.breaking?"checked":""}></label>
   </div>
   <div class="sect"><h3>Sources</h3><span>${outlets.length-[...muted].filter(o=>outlets.includes(o)).length} on</span></div>
-  <div class="group surface">${outlets.map(o=>`<label class="opt"><span class="meta" style="font-size:15px"><span class="src"><span class="av" style="--sc:${hueOf(o)}">${esc(o[0])}</span>${esc(o)}</span></span><input type="checkbox" class="sw" data-src="${esc(o)}" ${muted.has(o)?"":"checked"}></label>`).join("")||'<div class="opt">Sources appear once stories load.</div>'}</div>
+  <div class="group surface">${outlets.map(o=>`<label class="opt"><span class="meta" style="font-size:15px"><span class="src"><span class="av" style="--sc:${hueOf(o)}">${esc(o[0])}</span><span class="sn">${esc(o)}</span></span></span><input type="checkbox" class="sw" data-src="${esc(o)}" ${muted.has(o)?"":"checked"}></label>`).join("")||'<div class="opt">Sources appear once stories load.</div>'}</div>
   <div class="sect"><h3>Reset</h3></div>
   <div class="group surface"><button class="opt danger" id="resetAll">Reset to defaults</button></div>
   <p class="note">Resets topics, regions, sources, reading and alert options. Keeps your saved stories and your notification connection.</p>
@@ -759,7 +771,7 @@ function refilter(peek){const y=scrollY;render(false);window.scrollTo(0,y);const
 const AUTO_SPEEDS=[5,10,15];
 let auto={state:"off",speed:LS.get("autoSpeed",5),timer:null,lock:null};
 const autoItems=()=>[...document.querySelectorAll("#view .brk,#view .li,#view .story,#view .hero")];
-const autoOffset=()=>$("bar").getBoundingClientRect().height+(tab==="live"?46:14);
+const autoOffset=()=>$("bar").getBoundingClientRect().height+14;
 function autoTick(){
   const off=autoOffset(),list=autoItems(),next=list.find(el=>el.getBoundingClientRect().top>off+12);
   document.querySelectorAll(".focus").forEach(x=>x.classList.remove("focus"));

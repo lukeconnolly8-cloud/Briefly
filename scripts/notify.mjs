@@ -29,7 +29,7 @@ for (const a of items) {
   if ((a.coverage || 1) < min || sent[k]) continue;
   if (now - new Date(a.published) > 3 * 3600e3) continue;        // only fresh news
   if (topics.length && !(a.topics || []).some(t => topics.includes(t))) continue;
-  if (regions.length && a.region && !regions.includes(a.region)) continue;
+  if (regions.length && a.region && a.placeBy !== "source" && !regions.includes(a.region)) continue;
   const b = best.get(k);
   if (!b || (a.summary || "").length > (b.summary || "").length) best.set(k, a);
 }

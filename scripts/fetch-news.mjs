@@ -78,8 +78,8 @@ function parseFeed(xml, feed) {
     for (const [t, re] of Object.entries(RULES)) if (re.test(text)) topics.add(t);
     if (SPORT_CHILD.some(t => topics.has(t))) topics.add("sport");
     if (topics.has("ai")) topics.add("tech");
-    const where = placeOf(title, summary, feed.place ? { place: feed.place, region: feed.region } : null, link);
-    return { id: hash(normUrl(link)), title, summary: summary === title ? "" : summary, url: link, source: feed.name, topics: [...topics].slice(0, 4), place: where.place, region: where.region, published: isNaN(date) ? new Date().toISOString() : date.toISOString(), image: imageOf(it) };
+    const where = placeOf(title, summary, feed.place ? { place: feed.place, region: feed.region } : null, link, feed.origin ? { place: feed.origin[0], region: feed.origin[1] } : null);
+    return { id: hash(normUrl(link)), title, summary: summary === title ? "" : summary, url: link, source: feed.name, topics: [...topics].slice(0, 4), place: where.place, region: where.region, placeBy: where.by, published: isNaN(date) ? new Date().toISOString() : date.toISOString(), image: imageOf(it) };
   }).filter(Boolean);
 }
 

@@ -53,7 +53,7 @@ const P = [
   ["US","namerica","US|U\\.S\\.|USA|United States|America|American|Americans|Washington|White House|Congress|Senate|Senator|Pentagon|Trump|Vance|Biden|Republicans?|Democrats?|GOP|Wall Street|Federal Reserve|the Fed|FBI|CIA|Supreme Court|New York|California|Texas|Florida|Chicago|Los Angeles|San Francisco|Silicon Valley|Seattle|Boston|Miami|NFL|NBA|MLB|NHL"],
   ["CA","namerica","Canada|Canadian|Ottawa|Toronto|Vancouver|Montreal|Carney|Quebec"],
   ["MX","latam","Mexico|Mexican|Sheinbaum"],
-  ["BR","latam","Brazil|Brazilian|Brasília|Brasilia|São Paulo|Sao Paulo|Rio de Janeiro|Lula"],
+  ["BR","latam","Amazon rainforest|Amazonian|Brazil|Brazilian|Brasília|Brasilia|São Paulo|Sao Paulo|Rio de Janeiro|Lula"],
   ["AR","latam","Argentina|Argentine|Argentinian|Buenos Aires|Milei"],
   ["CL","latam","Chile|Chilean|Santiago"],
   ["CO","latam","Colombia|Colombian|Bogotá|Bogota"],
@@ -84,8 +84,25 @@ const P = [
   ["AU","oceania","Australia|Australian|Sydney|Melbourne|Canberra|Brisbane|Perth|Albanese"],
   ["NZ","oceania","New Zealand|Kiwi|Wellington|Auckland|Luxon"],
 ];
+// Well-known companies and organisations, checked after places so a named place wins a tie
+const ORGS = [
+  ["US","namerica","OpenAI|ChatGPT|Anthropic|Google|Alphabet|YouTube|Apple|iPhone|iPad|Microsoft|Xbox|Amazon|AWS|Meta|Facebook|Instagram|WhatsApp|Nvidia|Tesla|SpaceX|Starlink|Musk|xAI|Grok|Netflix|Disney|Warner Bros|Paramount|Boeing|Intel|AMD|Qualcomm|IBM|HashiCorp|Oracle|Salesforce|Cisco|Uber|Lyft|Airbnb|Starbucks|McDonald's|Walmart|Costco|JPMorgan|Goldman Sachs|Morgan Stanley|BlackRock|Coinbase|Robinhood|Palantir|Reddit|Discord|Roblox|Epic Games|Ford|General Motors|Waymo|Pfizer|Moderna|Hollywood|Oscars|NASA|FDA|FTC"],
+  ["UK","uk","BP|Shell|Tesco|Sainsbury's|Asda|Unilever|HSBC|Barclays|Lloyds|NatWest|Rolls-Royce|Vodafone|Thames Water|Jaguar Land Rover|JLR|Arm Holdings|DeepMind|Deliveroo|Ocado|Revolut|Monzo|BAE Systems|John Lewis|Marks & Spencer|M&S|Greggs|Channel 4|ITV"],
+  ["DE","europe","Volkswagen|VW|BMW|Mercedes|Siemens|SAP|Bayer|Adidas|Lufthansa|Bundesliga"],
+  ["FR","europe","Airbus|LVMH|TotalEnergies|Renault|Peugeot|Mistral AI|Ligue 1"],
+  ["NL","europe","ASML|Philips|Shell plc"],
+  ["SE","europe","Spotify|Volvo|IKEA|Ericsson|H&M|Klarna"],
+  ["FI","europe","Nokia"],
+  ["CH","europe","Nestlé|Nestle|Novartis|Roche|UBS|FIFA|UEFA|CERN"],
+  ["DK","europe","Novo Nordisk|Maersk"],
+  ["JP","asia","Toyota|Honda|Nissan|Sony|Nintendo|PlayStation|SoftBank|Panasonic|Hitachi"],
+  ["KR","asia","Hyundai|Kia|SK Hynix|K-pop|BTS"],
+  ["CN","asia","DeepSeek|ByteDance|TikTok|Xiaomi|Temu|Shein|CATL|Baidu|Nio"],
+  ["IN","asia","Tata|Infosys|Adani|Bollywood|IPL"],
+  ["SA","mideast","Aramco|LIV Golf"],
+];
 // Case-sensitive on purpose: "US" the country, not "us" the word.
-const RX = P.map(([code, region, words]) => [code, region, new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:${words})(?:'s|’s)?(?=$|[^\\p{L}\\p{N}])`, "u")]);
+const RX = [...P, ...ORGS].map(([code, region, words]) => [code, region, new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:${words})(?:'s|’s)?(?=$|[^\\p{L}\\p{N}])`, "u")]);
 export const REGIONS = { uk: "UK", europe: "Europe", namerica: "US & Canada", latam: "Latin America", mideast: "Middle East", africa: "Africa", asia: "Asia", oceania: "Oceania" };
 
 // Title counts first (it's what the story is about); the summary breaks ties. Returns {place, region} or {}.
@@ -99,10 +116,12 @@ const URLS = [
   [/bbc\.co(\.uk|m)\/news\/world-africa/, "AF", "africa"], [/bbc\.co(\.uk|m)\/news\/world-asia/, "AS", "asia"],
   [/bbc\.co(\.uk|m)\/news\/world-latin-america/, "LA", "latam"], [/bbc\.co(\.uk|m)\/news\/world-australia/, "AU", "oceania"],
 ];
-export function placeOf(title, summary = "", fallback, url = "") {
+export function placeOf(title, summary = "", fallback, url = "", origin = null) {
   const hit = text => { let best = null; for (const [code, region, rx] of RX) { const m = rx.exec(text); if (m && (!best || m.index < best.i)) best = { place: code, region, i: m.index }; } return best; };
   const h = hit(title) || hit(summary);
   if (h) return { place: h.place, region: h.region };
   for (const [rx, place, region] of URLS) if (rx.test(url)) return { place, region };
-  return fallback ? { place: fallback.place, region: fallback.region } : {};
+  if (fallback) return { place: fallback.place, region: fallback.region };
+  // last resort: where the outlet itself is based (shown with a dashed outline in the app)
+  return origin ? { place: origin.place, region: origin.region, by: "source" } : {};
 }

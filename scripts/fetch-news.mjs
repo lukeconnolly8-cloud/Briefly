@@ -125,6 +125,20 @@ for (const it of results) {
 }
 const items = [...seen.values()].sort((a, b) => b.published.localeCompare(a.published)).slice(0, MAX_ITEMS);
 rank(items);
+// When did Briefly first see each story? Feeds often add items late or with old dates, so the
+// Live list is ordered by arrival ("came through") rather than by the publisher's timestamp.
+{ const SEEN = new URL("../.notify-state/seen.json", import.meta.url);
+  let seenAt = {}; try { seenAt = JSON.parse(await readFile(SEEN, "utf8")); } catch {}
+  const firstRun = !Object.keys(seenAt).length, nowIso = new Date(now).toISOString(), keep = {};
+  for (const it of items) {
+    let t = seenAt[it.id];
+    if (!t) t = firstRun || now - new Date(it.published) < 15 * 60000 ? it.published : nowIso; // fresh items keep their own time
+    if (t < it.published) t = it.published;
+    it.seen = t; keep[it.id] = t;
+  }
+  await mkdir(new URL("../.notify-state/", import.meta.url), { recursive: true });
+  await writeFile(SEEN, JSON.stringify(keep));
+  console.log(`Arrivals: ${items.filter(i => now - new Date(i.seen) < 60000 * 2).length} came through in the last 2 min${firstRun ? " (first run: times taken from feeds)" : ""}`); }
 await mkdir(new URL("../site/data/", import.meta.url), { recursive: true });
 const updatedAt = new Date().toISOString();
 await writeFile(OUT, JSON.stringify({ updated: updatedAt, count: items.length, items }));

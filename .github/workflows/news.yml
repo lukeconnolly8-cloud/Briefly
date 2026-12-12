@@ -34,19 +34,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/fetch-news.mjs
-      - name: Restore notification history
+      - name: Restore saved state (arrival times, notification history)
         uses: actions/cache/restore@v4
         with:
           path: .notify-state
           key: notify-${{ github.run_id }}
           restore-keys: notify-
+      - run: node scripts/fetch-news.mjs
       - name: Send notifications
         continue-on-error: true
         run: node scripts/notify.mjs
         env:
           BRIEFLY_PUSH: ${{ secrets.BRIEFLY_PUSH }}
-      - name: Save notification history
+      - name: Save state
         uses: actions/cache/save@v4
         if: always()
         continue-on-error: true

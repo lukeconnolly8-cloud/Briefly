@@ -47,6 +47,7 @@ a{color:inherit;text-decoration:none}
 .bar .row{height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bar b{font-size:17px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .top{padding-top:calc(env(safe-area-inset-top) + 14px)}
+.top>.col>.date{display:block;margin-bottom:-2px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .tools{display:flex;gap:8px;align-items:center}
 .ibtn[data-auto]{color:var(--acc)}
@@ -399,9 +400,10 @@ nav button[aria-selected=true] svg{transform:translateY(-1px) scale(1.06)}
 
 <div id="app">
 <header class="gut top"><div class="col">
+  <span class="date" id="today"></span>
   <div class="hrow"><div class="title"><h1 id="bigTitle">Live</h1><span class="pulse" id="onair" title="Live"></span></div>
     <div class="tools"><button class="ibtn" data-auto aria-label="Auto-scroll"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg></button><button class="ibtn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>
-  <div class="subrow"><div class="sub"><span class="dot" id="dot" hidden></span><span class="date" id="today"></span><span class="sep">·</span><span id="status">Loading</span></div>
+  <div class="subrow"><div class="sub"><span class="dot" id="dot" hidden></span><span id="status">Loading</span></div>
     <button class="rpill" id="refresh" aria-label="Refresh now"><svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" class="rt"/><circle cx="10" cy="10" r="8" class="rf" id="ringF"/></svg><span id="rtxt">…</span></button></div>
   <div class="search" id="search"><div><input id="q" type="search" placeholder="Search today's stories" autocomplete="off" enterkeyhint="search"></div></div>
 </div></header>
@@ -436,7 +438,7 @@ const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canad
 const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
 const TSHORT={cyber:"Cyber",entertainment:"Film & TV",autos:"Cars",motorsport:"Motor",startups:"Startups",politics:"Politics",business:"Business",economy:"Economy",markets:"Markets",climate:"Climate",football:"Football",science:"Science",culture:"Culture"};
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=17;
+const VERSION=18;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
@@ -466,6 +468,7 @@ function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(isNaN(
 const p2=n=>String(n).padStart(2,"0");
 const hhmm=iso=>{const d=new Date(iso);return p2(d.getHours())+":"+p2(d.getMinutes())};
 const visible=a=>!muted.has(outlet(a.source));
+const seenOf=a=>a.seen||a.published; /* when Briefly first saw it */
 const regionOK=a=>!regions.length||!a.region||a.placeBy==="source"||regions.includes(a.region);
 const mine=a=>(a.topics||[]).some(t=>interests.includes(t))&&regionOK(a);
 const rg=a=>a.place?`<span class="rg" title="${esc(RN[a.region]||"")}">${esc(a.place)}</span>`:"";
@@ -506,20 +509,20 @@ let lf={hour:null,topic:null,place:null};
 let liveSort=LS.get("liveSort","new"),homeSort=LS.get("homeSort","top");
 const LSORTS=[["new","Newest"],["cov","Most covered"],["old","Oldest"]],HSORTS=[["top","Top"],["new","Newest"],["cov","Most covered"]];
 const anyF=()=>lf.hour!=null||lf.topic!=null||lf.place!=null;
-const passF=a=>(lf.topic==null||(a.topics||[]).includes(lf.topic))&&(lf.place==null||a.place===lf.place)&&(lf.hour==null||(dayKey(a.published)===day.key&&new Date(a.published).getHours()===lf.hour));
+const passF=a=>(lf.topic==null||(a.topics||[]).includes(lf.topic))&&(lf.place==null||a.place===lf.place)&&(lf.hour==null||(dayKey(seenOf(a))===day.key&&new Date(seenOf(a)).getHours()===lf.hour));
 const hourName=h=>p2(h)+":00";
 const sortCtl=(opts,cur,key)=>`<div class="sortc" data-n="${opts.length}" style="--k:${Math.max(0,opts.findIndex(o=>o[0]===cur))}"><span class="thumb"></span>${opts.map(([k,n])=>`<button data-sort="${key}:${k}" aria-pressed="${cur===k}">${n}</button>`).join("")}</div>`;
 function vLive(){
   const pool=all().filter(a=>liveScope==="all"||mine(a));
-  const list=pool.slice().sort((a,b)=>b.published.localeCompare(a.published)).slice(0,300);
-  const hourAgo=Date.now()-3600e3,lastHour=list.filter(a=>new Date(a.published)>hourAgo).length,srcs=new Set(list.map(a=>outlet(a.source))).size;
+  const list=pool.slice().sort((a,b)=>seenOf(b).localeCompare(seenOf(a))).slice(0,300);
+  const hourAgo=Date.now()-3600e3,lastHour=list.filter(a=>new Date(seenOf(a))>hourAgo).length,srcs=new Set(list.map(a=>outlet(a.source))).size;
   const seg=`<div class="segc" data-v="${liveScope}"><span class="thumb"></span><button data-scope="mine" aria-pressed="${liveScope==="mine"}">My interests</button><button data-scope="all" aria-pressed="${liveScope==="all"}">Everything</button></div>`;
   if(!loadedOnce&&!list.length)return seg+skeleton();
   if(!list.length)return seg+(query?empty("No matches","Try another word."):loadFailed?errorBox():empty("No stories yet today","New stories land here as they're published. Today's list starts fresh at midnight."));
   /* one row per story; earliest report marks when it broke, borrow a picture from another outlet if needed */
   const byC=new Map();for(const a of list.slice().reverse()){const k=a.cluster||a.id;if(!byC.has(k))byC.set(k,{...a});else if(!byC.get(k).image&&a.image)byC.get(k).image=a.image}
   const all1=[...byC.values()],shown=all1.filter(passF);
-  const recent=all1.filter(a=>Date.now()-new Date(a.published)<3*3600e3&&(a.coverage||1)>=3).sort((a,b)=>(b.coverage||1)-(a.coverage||1)||b.published.localeCompare(a.published));
+  const recent=all1.filter(a=>Date.now()-new Date(seenOf(a))<3*3600e3&&(a.coverage||1)>=3).sort((a,b)=>(b.coverage||1)-(a.coverage||1)||b.published.localeCompare(a.published));
   const br=query||anyF()||liveSort!=="new"?null:recent[0];
   let html=seg+(query?"":glance(pool,lastHour,srcs));
   /* filter chips + sort */
@@ -527,16 +530,16 @@ function vLive(){
   html+=`<div class="fbar">${chips.length?`<div class="fchips">${chips.map(([k,n,c])=>`<button class="fc" data-clr="${k}"${c?` style="--c:${c}"`:""}>${c?"<i></i>":""}${esc(n)}<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>`).join("")}<button class="fc clr" data-clr="all">Clear all</button><span class="fcount">${shown.length} of ${all1.length}</span></div>`:""}${sortCtl(LSORTS,liveSort,"live")}</div>`;
   if(br){const sib=siblings(br);html+=`<article class="brk"><div><div class="lbl"><span>Breaking</span>${hotBtn(br,sib)}</div>${link(br,`<h2>${esc(br.title)}</h2>`)}<div class="meta">${srcHtml(br)}<span>· ${esc(ago(br.published))}</span></div>${alsoHtml(br,sib)}</div>${pic(br)}</article>`}
   if(!shown.length)return html+empty("Nothing matches these filters","Tap a chip above to remove it.");
-  const rows=shown.sort(liveSort==="cov"?(a,b)=>(b.coverage||1)-(a.coverage||1)||b.published.localeCompare(a.published):liveSort==="old"?(a,b)=>a.published.localeCompare(b.published):(a,b)=>b.published.localeCompare(a.published));
+  const rows=shown.sort(liveSort==="cov"?(a,b)=>(b.coverage||1)-(a.coverage||1)||seenOf(b).localeCompare(seenOf(a)):liveSort==="old"?(a,b)=>seenOf(a).localeCompare(seenOf(b)):(a,b)=>seenOf(b).localeCompare(seenOf(a)));
   html+=`<div class="tl stag" id="tl">`;let cur="",i=0;
   for(const a of rows){
     if(br&&(a.cluster||a.id)===(br.cluster||br.id))continue;
-    const d=new Date(a.published);
+    const d=new Date(seenOf(a));
     if(liveSort!=="cov"){const label=d>hourAgo?"Last hour":hourName(d.getHours());
       if(label!==cur){html+=`${cur?"</section>":""}<section class="grp"><div class="hour" style="--i:${i}"><span>${esc(label)}</span></div>`;cur=label}}
     const sib=siblings(a),t=topTopic(a);
-    html+=`<article class="li${readIds.has(a.id)?" read":""}${fresh.has(a.id)?" new":""}${(a.coverage||1)>=3?" big":""}" style="--i:${i++}" data-id="${esc(a.id)}" data-pl="${esc(a.place||"")}" data-tp="${esc((a.topics||[]).join(" "))}" data-h="${d.getHours()}" data-cov="${a.coverage||1}" data-ts="${esc(a.published)}">
-      <time>${esc(hhmm(a.published))}<small>${esc(ago(a.published))}</small></time>
+    html+=`<article class="li${readIds.has(a.id)?" read":""}${fresh.has(a.id)?" new":""}${(a.coverage||1)>=3?" big":""}" style="--i:${i++}" data-id="${esc(a.id)}" data-pl="${esc(a.place||"")}" data-tp="${esc((a.topics||[]).join(" "))}" data-h="${d.getHours()}" data-cov="${a.coverage||1}" data-ts="${esc(seenOf(a))}">
+      <time>${esc(hhmm(seenOf(a)))}<small>${esc(ago(seenOf(a)))}</small></time>
       <div class="body">${link(a,`<h4>${fresh.has(a.id)?'<span class="newtag">NEW</span>':""}${esc(a.title)}</h4>`)}
         <div class="meta">${srcHtml(a)}${sib.length?hotBtn(a,sib):t?`<span class="tag" style="--c:${T[t]?.c||"#888"}">${esc(T[t]?.n||t)}</span>`:""}</div>${alsoHtml(a,sib)}</div>
       ${pic(a)}</article>`;
@@ -547,7 +550,7 @@ let glanceOpen=LS.get("glance",true);
 function glance(pool,lastHour,srcs){
   const now=new Date(),h=now.getHours(),per=Array(24).fill(0);
   const stories=dedupe(pool);
-  for(const a of stories){const d=new Date(a.published);if(dayKey(d)===day.key)per[d.getHours()]++}
+  for(const a of stories){const d=new Date(seenOf(a));if(dayKey(d)===day.key)per[d.getHours()]++}
   const mx=Math.max(1,...per);
   const bars=per.map((n,i)=>i>h?`<i class="hb fut"></i>`:`<button class="hb${i===h?" now":""}" data-gh="${i}" aria-pressed="${lf.hour===i}" aria-label="${hourName(i)}: ${n} stories" style="--v:${Math.max(.06,n/mx)};animation-delay:${i*18}ms"${n?"":" disabled"}></button>`).join("");
   const tc={};stories.forEach(a=>{const t=topTopic(a);if(t)tc[t]=(tc[t]||0)+1});
@@ -665,8 +668,8 @@ function status(){
   $("dot").classList.toggle("on",!!live&&navigator.onLine!==false);
   /* left: when the newest story came through; right: how long since the news last refreshed */
   const vis=Object.values(day.items).filter(visible);
-  const newest=vis.reduce((m,a)=>a.published>m?a.published:m,"");
-  $("status").textContent=newest?`Last story ${ago(newest)==="now"?"just now":ago(newest)+" ago"}`:(loadedOnce?"No stories yet today":"Loading");
+  const newest=vis.reduce((m,a)=>seenOf(a)>m?seenOf(a):m,"");
+  $("status").textContent=newest?`Last story ${innerWidth>=370?"came through ":""}${ago(newest)==="now"?"just now":ago(newest)+" ago"}`:(loadedOnce?"No stories yet today":"Loading");
   const age=updated?(Date.now()-new Date(updated))/60000:null,off=navigator.onLine===false;
   const pill=$("refresh");pill.classList.toggle("busy",loading);pill.classList.toggle("off",off||age==null);pill.classList.toggle("late",!off&&age!=null&&age>5);
   $("ringF").style.strokeDashoffset=age==null?50.27:(50.27*(1-Math.min(1,age/1.5))).toFixed(2);
@@ -674,7 +677,7 @@ function status(){
   pill.title=updated?`News refreshed ${ago(updated)} ago · refreshes about every minute · tap to check now`:"Tap to check for news";
   const dg=$("diag");if(dg)dg.textContent=diagText();
   $("liveBadge").hidden=!unseenLive;$("liveBadge").textContent=unseenLive>99?"99+":unseenLive||"";
-  $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+  $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
   const n=pending.size;$("newpill").classList.toggle("on",n>0&&tab==="live");$("newpillT").textContent=n?`${n} new ${n===1?"story":"stories"}`:"";
 }
 function diagText(){if(!lastCheck)return"Diagnostics: no check yet";const t=new Date(lastCheck.at);
@@ -693,7 +696,7 @@ async function doLoad(manual){
   loading=true;status();let changed=rollDay(),relevant=[];const first=!loadedOnce;
   /* routine checks first ask the ~100-byte stamp file whether anything changed */
   if(!manual&&!changed&&loadedOnce&&updated&&!loadFailed){
-    try{const st=await getJSON("data/stamp.json",8000);if(st.updated===updated){loading=false;lastCheck={at:new Date().toISOString(),ok:true,note:"no change",total:lastCheck?.total,today:Object.keys(day.items).length};LS.set("check",lastCheck);status();return}}catch(e){}
+    try{const st=await getJSON("data/stamp.json",8000);if(st.updated<=updated){loading=false;lastCheck={at:new Date().toISOString(),ok:true,note:"no change",total:lastCheck?.total,today:Object.keys(day.items).length};LS.set("check",lastCheck);status();return}}catch(e){}
   }
   let d=null,err="";
   for(let attempt=0;attempt<2&&!d;attempt++){
@@ -702,7 +705,7 @@ async function doLoad(manual){
   if(d){
     loadFailed=false;
     const had=Object.keys(day.items).length>0,newOnes=[];
-    for(const a of d.items||[]){if(!a||!a.id||!a.published||dayKey(a.published)!==day.key)continue;const old=day.items[a.id];if(!old){if(had)newOnes.push(a);changed=true}else if(old.coverage!==a.coverage||old.image!==a.image||old.place!==a.place)changed=true;day.items[a.id]=a}
+    for(const a of d.items||[]){if(!a||!a.id||!a.published||dayKey(a.published)!==day.key)continue;const old=day.items[a.id];if(!old){if(had)newOnes.push(a);changed=true}else if(old.coverage!==a.coverage||old.image!==a.image||old.place!==a.place||old.seen!==a.seen)changed=true;day.items[a.id]=a}
     relevant=newOnes.filter(a=>mine(a)&&visible(a));
     newOnes.forEach(a=>{fresh.add(a.id);setTimeout(()=>fresh.delete(a.id),180000)});
     if(relevant.length){

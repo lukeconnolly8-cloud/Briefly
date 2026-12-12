@@ -131,3 +131,8 @@ await writeFile(OUT, JSON.stringify({ updated: updatedAt, count: items.length, i
 // tiny file the phone checks often; it only downloads news.json when this changes (saves mobile data)
 await writeFile(new URL("../site/data/stamp.json", import.meta.url), JSON.stringify({ updated: updatedAt, count: items.length }));
 console.log(`Wrote ${items.length} stories from ${FEEDS.length} feeds`);
+{ const age = m => items.filter(i => now - new Date(i.published) <= m * 60000).length;
+  const newest = items[0] ? Math.round((now - new Date(items[0].published)) / 60000) : null;
+  const perFeed = {}; for (const i of items) if (now - new Date(i.published) <= 3600e3) perFeed[i.source] = (perFeed[i.source] || 0) + 1;
+  console.log(`Flow: newest story ${newest} min old · ${age(10)} in last 10 min · ${age(60)} in last hour · ${age(180)} in last 3h`);
+  console.log(`Last hour by feed: ${Object.entries(perFeed).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + " " + v).join(", ") || "none"}`); }

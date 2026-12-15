@@ -440,7 +440,7 @@ const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canad
 const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
 const TSHORT={cyber:"Cyber",entertainment:"Film & TV",autos:"Cars",motorsport:"Motor",startups:"Startups",politics:"Politics",business:"Business",economy:"Economy",markets:"Markets",climate:"Climate",football:"Football",science:"Science",culture:"Culture"};
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=19;
+const VERSION=20;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
@@ -702,9 +702,12 @@ let lastCheck=LS.get("check",null),loadFailed=false;
    never served stale. If the lookup is unavailable it falls back to the branch file (at most ~5 min old). */
 const GH=(()=>{const q=new URLSearchParams(location.search).get("gh");if(q&&q.includes("/")){const [owner,repo]=q.split("/");return{owner,repo}}
   const h=location.hostname;if(!h.endsWith(".github.io"))return null;return{owner:h.split(".")[0],repo:location.pathname.split("/").filter(Boolean)[0]||"Briefly"}})();
-let lastSha=LS.get("sha",null),lastFull=0,source="";
-async function latestSha(){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+let lastSha=LS.get("sha",null),lastFull=0,source="",recentShas=LS.get("shas",[]),lookupPauseUntil=0;
+async function latestSha(){
+  if(Date.now()<lookupPauseUntil)throw new Error("lookup paused by GitHub until "+hhmm(new Date(lookupPauseUntil).toISOString()));
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
   try{const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/commits/data`,{cache:"no-cache",signal:ctl.signal});
+    if(r.status===403||r.status===429){const reset=+r.headers.get("x-ratelimit-reset")||0;lookupPauseUntil=reset?reset*1000:Date.now()+600000}
     if(!r.ok)throw new Error("lookup HTTP "+r.status);const j=await r.json();if(!j.sha)throw new Error("lookup gave no id");return j.sha}
   catch(e){throw new Error(e.name==="AbortError"?"lookup timed out":(e.message||"lookup failed"))}finally{clearTimeout(to)}}
 const rawURL=ref=>`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${ref}/news.json`;
@@ -715,7 +718,8 @@ async function doLoad(manual){
   if(GH){
     try{sha=await latestSha()}catch(e){lookupErr=e.message}
     if(sha){url=rawURL(sha);
-      if(routine&&sha===lastSha){noChange("no change");return}}
+      /* GitHub's servers can briefly disagree; a version we've already had is never newer */
+      if(routine&&(sha===lastSha||recentShas.includes(sha))){noChange(sha===lastSha?"no change":"older version skipped");return}}
     else{url=rawURL("data");
       /* without the lookup the branch file only changes every few minutes; don't re-download it every 30s */
       if(routine&&Date.now()-lastFull<240000){noChange("lookup unavailable ("+lookupErr+")");return}}
@@ -727,9 +731,9 @@ async function doLoad(manual){
   for(let attempt=0;attempt<2&&!d;attempt++){
     try{d=await getJSON(url,25000)}catch(e){err=e.message;if(attempt===0)await new Promise(r=>setTimeout(r,2500))}
   }
-  if(d&&updated&&d.updated<updated){if(sha){lastSha=sha;LS.set("sha",sha)}noChange("older copy ignored");return}   /* never step backwards */
+  if(d&&updated&&d.updated<updated){if(sha&&!recentShas.includes(sha)){recentShas=[...recentShas,sha].slice(-12);LS.set("shas",recentShas)}noChange("older copy ignored");return}   /* never step backwards */
   if(d){
-    loadFailed=false;lastFull=Date.now();if(sha){lastSha=sha;LS.set("sha",sha)}
+    loadFailed=false;lastFull=Date.now();if(sha){lastSha=sha;LS.set("sha",sha);recentShas=[sha,...recentShas.filter(x=>x!==sha)].slice(0,12);LS.set("shas",recentShas)}
     source=GH?(sha?"GitHub "+sha.slice(0,7):"GitHub branch (lookup: "+lookupErr+")"):"local";
     const had=Object.keys(day.items).length>0,newOnes=[];
     for(const a of d.items||[]){if(!a||!a.id||!a.published||dayKey(a.published)!==day.key)continue;const old=day.items[a.id];if(!old){if(had)newOnes.push(a);changed=true}else if(old.coverage!==a.coverage||old.image!==a.image||old.place!==a.place||old.seen!==a.seen)changed=true;day.items[a.id]=a}

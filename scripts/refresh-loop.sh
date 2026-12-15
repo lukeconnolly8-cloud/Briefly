@@ -6,6 +6,7 @@
 set -u
 LOOP_SECONDS="${LOOP_SECONDS:-19800}"   # 5h30m (a job may run up to 6h)
 HEARTBEAT=600                           # publish at least every 10 min even if nothing changed
+MIN_GAP=110                             # publish at most every ~2 min (keeps phones well within GitHub's free lookup limit)
 END=$(( $(date +%s) + LOOP_SECONDS ))
 REMOTE="${DATA_REMOTE:-https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git}"   # DATA_REMOTE: tests only
 
@@ -23,7 +24,8 @@ while [ "$(date +%s)" -lt "$END" ]; do
     tail -n 3 .last-fetch.log
     node scripts/notify.mjs || echo "alerts failed this round (ignored)"
     sig=$(node -e 'const d=require("./site/data/news.json");process.stdout.write(require("crypto").createHash("sha1").update(JSON.stringify(d.items)).digest("hex"))')
-    if [ "$sig" != "$last_sig" ] || [ $(( start - last_push )) -ge $HEARTBEAT ]; then
+    since=$(( start - last_push ))
+    if { [ "$sig" != "$last_sig" ] && [ $since -ge $MIN_GAP ]; } || [ $since -ge $HEARTBEAT ]; then
       find .data -maxdepth 1 -type f ! -name news.json -delete   # the branch holds only the news file
       cp site/data/news.json .data/news.json
       git -C .data add -A
@@ -39,7 +41,7 @@ while [ "$(date +%s)" -lt "$END" ]; do
       done
       if [ $ok = 1 ]; then last_push=$start; last_sig=$sig; pushes=$((pushes+1)); echo "published ($pushes so far)"; else echo "publish failed, will retry next round"; fi
     else
-      echo "no change"
+      [ "$sig" != "$last_sig" ] && echo "changes waiting (published $since s ago)" || echo "no change"
     fi
   else
     echo "fetch failed this round:"; tail -n 5 .last-fetch.log

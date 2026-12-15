@@ -371,6 +371,8 @@ body.big .story p{font-size:16px}
 .btn2.alt{background:var(--card2);color:var(--ink);box-shadow:none}
 .danger{width:100%;border:0;background:none;color:var(--acc);font-weight:700;justify-content:center}
 .note{font-size:13px;color:var(--mute);margin:10px 4px 0}
+.stale{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#ff9f0a 16%,var(--card));color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.35}
+.stale b{color:#ff9f0a}
 .diag{display:block;font:11.5px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);margin-top:8px;overflow-wrap:anywhere}
 .empty{text-align:center;color:var(--mute);padding:48px 20px;margin-top:14px}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
@@ -407,7 +409,7 @@ nav button[aria-selected=true] svg{transform:translateY(-1px) scale(1.06)}
     <button class="rpill" id="refresh" aria-label="Refresh now"><svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" class="rt"/><circle cx="10" cy="10" r="8" class="rf" id="ringF"/></svg><span id="rtxt">…</span></button></div>
   <div class="search" id="search"><div><input id="q" type="search" placeholder="Search today's stories" autocomplete="off" enterkeyhint="search"></div></div>
 </div></header>
-<main class="gut"><div class="col" id="view"></div></main>
+<main class="gut"><div class="col"><div class="stale" id="stale" hidden><b>⚠︎</b><span id="staleT"></span></div></div><div class="col" id="view"></div></main>
 </div>
 
 <nav><div class="tabs" role="tablist">
@@ -438,7 +440,7 @@ const REGIONS=[["uk","UK","UK"],["europe","Europe","EU"],["namerica","US & Canad
 const RN=Object.fromEntries(REGIONS.map(([k,n])=>[k,n]));
 const TSHORT={cyber:"Cyber",entertainment:"Film & TV",autos:"Cars",motorsport:"Motor",startups:"Startups",politics:"Politics",business:"Business",economy:"Economy",markets:"Markets",climate:"Climate",football:"Football",science:"Science",culture:"Culture"};
 const TITLES={live:"Live",home:"For You",saved:"Saved",topics:"Settings"};
-const VERSION=18;
+const VERSION=19;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https:\/\//.test(u||"")?u:"#";
@@ -670,18 +672,21 @@ function status(){
   const vis=Object.values(day.items).filter(visible);
   const newest=vis.reduce((m,a)=>seenOf(a)>m?seenOf(a):m,"");
   $("status").textContent=newest?`Last story ${innerWidth>=370?"came through ":""}${ago(newest)==="now"?"just now":ago(newest)+" ago"}`:(loadedOnce?"No stories yet today":"Loading");
-  const age=updated?(Date.now()-new Date(updated))/60000:null,off=navigator.onLine===false;
-  const pill=$("refresh");pill.classList.toggle("busy",loading);pill.classList.toggle("off",off||age==null);pill.classList.toggle("late",!off&&age!=null&&age>5);
-  $("ringF").style.strokeDashoffset=age==null?50.27:(50.27*(1-Math.min(1,age/1.5))).toFixed(2);
-  $("rtxt").textContent=off?"Offline":age==null?"Refresh":age<1?"Just now":`${ago(updated)} ago`;
-  pill.title=updated?`News refreshed ${ago(updated)} ago · refreshes about every minute · tap to check now`:"Tap to check for news";
+  const off=navigator.onLine===false,chk=lastCheck?.at?(Date.now()-new Date(lastCheck.at))/1000:null;
+  const stale=updated?(Date.now()-new Date(updated))/60000:null;
+  const pill=$("refresh");pill.classList.toggle("busy",loading);pill.classList.toggle("off",off||chk==null);
+  pill.classList.toggle("late",!off&&(lastCheck?.ok===false||(stale!=null&&stale>25)));
+  $("ringF").style.strokeDashoffset=chk==null?50.27:(50.27*(1-Math.min(1,chk/60))).toFixed(2);
+  $("rtxt").textContent=off?"Offline":chk==null?"Refresh":chk<45?"Just now":`${ago(lastCheck.at)} ago`;
+  pill.title=lastCheck?`Checked for news ${chk<45?"just now":ago(lastCheck.at)+" ago"} · checks every 30s while open · tap to check now`:"Tap to check for news";
+  const sb=$("stale");if(sb){const show=!off&&stale!=null&&stale>25&&!loadFailed;sb.hidden=!show;if(show)$("staleT").textContent=`News updates paused since ${hhmm(updated)} (${ago(updated)} ago). Briefly restarts them automatically; stories will appear as soon as they resume.`}
   const dg=$("diag");if(dg)dg.textContent=diagText();
   $("liveBadge").hidden=!unseenLive;$("liveBadge").textContent=unseenLive>99?"99+":unseenLive||"";
   $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
   const n=pending.size;$("newpill").classList.toggle("on",n>0&&tab==="live");$("newpillT").textContent=n?`${n} new ${n===1?"story":"stories"}`:"";
 }
 function diagText(){if(!lastCheck)return"Diagnostics: no check yet";const t=new Date(lastCheck.at);
-  return`Diagnostics: last check ${p2(t.getHours())}:${p2(t.getMinutes())}:${p2(t.getSeconds())} · ${lastCheck.ok?(lastCheck.note||"OK"):"failed ("+(lastCheck.err||"?")+")"} · ${lastCheck.total??"?"} in feed · ${lastCheck.today??0} today · news built ${updated?(ago(updated)==="now"?"just now":ago(updated)+" ago"):"?"} · ${navigator.onLine===false?"offline":"online"}`}
+  return`Diagnostics: last check ${p2(t.getHours())}:${p2(t.getMinutes())}:${p2(t.getSeconds())} · ${lastCheck.ok?(lastCheck.note||"OK"):"failed ("+(lastCheck.err||"?")+")"} · ${lastCheck.total??"?"} in feed · via ${lastCheck.src||"?"} · ${lastCheck.today??0} today · news built ${updated?(ago(updated)==="now"?"just now":ago(updated)+" ago"):"?"} · ${navigator.onLine===false?"offline":"online"}`}
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1900)}
 
 /* ---------- data ---------- */
@@ -692,18 +697,40 @@ async function getJSON(url,ms){const ctl=new AbortController(),to=setTimeout(()=
   try{const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store",signal:ctl.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}
   catch(e){throw new Error(e.name==="AbortError"?"timed out":(e.message||"network error"))}finally{clearTimeout(to)}}
 let lastCheck=LS.get("check",null),loadFailed=false;
+/* News lives on the repo's `data` branch. The phone asks GitHub for the latest version id (an unchanged
+   answer is free and doesn't count towards GitHub's limits), then downloads that exact version, which is
+   never served stale. If the lookup is unavailable it falls back to the branch file (at most ~5 min old). */
+const GH=(()=>{const q=new URLSearchParams(location.search).get("gh");if(q&&q.includes("/")){const [owner,repo]=q.split("/");return{owner,repo}}
+  const h=location.hostname;if(!h.endsWith(".github.io"))return null;return{owner:h.split(".")[0],repo:location.pathname.split("/").filter(Boolean)[0]||"Briefly"}})();
+let lastSha=LS.get("sha",null),lastFull=0,source="";
+async function latestSha(){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+  try{const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/commits/data`,{cache:"no-cache",signal:ctl.signal});
+    if(!r.ok)throw new Error("lookup HTTP "+r.status);const j=await r.json();if(!j.sha)throw new Error("lookup gave no id");return j.sha}
+  catch(e){throw new Error(e.name==="AbortError"?"lookup timed out":(e.message||"lookup failed"))}finally{clearTimeout(to)}}
+const rawURL=ref=>`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${ref}/news.json`;
 async function doLoad(manual){
   loading=true;status();let changed=rollDay(),relevant=[];const first=!loadedOnce;
-  /* routine checks first ask the ~100-byte stamp file whether anything changed */
-  if(!manual&&!changed&&loadedOnce&&updated&&!loadFailed){
-    try{const st=await getJSON("data/stamp.json",8000);if(st.updated<=updated){loading=false;lastCheck={at:new Date().toISOString(),ok:true,note:"no change",total:lastCheck?.total,today:Object.keys(day.items).length};LS.set("check",lastCheck);status();return}}catch(e){}
+  const routine=!manual&&!changed&&loadedOnce&&updated&&!loadFailed;
+  let url="data/news.json",sha=null,lookupErr="";
+  if(GH){
+    try{sha=await latestSha()}catch(e){lookupErr=e.message}
+    if(sha){url=rawURL(sha);
+      if(routine&&sha===lastSha){noChange("no change");return}}
+    else{url=rawURL("data");
+      /* without the lookup the branch file only changes every few minutes; don't re-download it every 30s */
+      if(routine&&Date.now()-lastFull<240000){noChange("lookup unavailable ("+lookupErr+")");return}}
+  }else if(routine){
+    /* local/test copy: ask the ~100-byte stamp file whether anything changed */
+    try{const st=await getJSON("data/stamp.json",8000);if(st.updated<=updated){noChange("no change");return}}catch(e){}
   }
   let d=null,err="";
   for(let attempt=0;attempt<2&&!d;attempt++){
-    try{d=await getJSON("data/news.json",25000)}catch(e){err=e.message;if(attempt===0)await new Promise(r=>setTimeout(r,2500))}
+    try{d=await getJSON(url,25000)}catch(e){err=e.message;if(attempt===0)await new Promise(r=>setTimeout(r,2500))}
   }
+  if(d&&updated&&d.updated<updated){if(sha){lastSha=sha;LS.set("sha",sha)}noChange("older copy ignored");return}   /* never step backwards */
   if(d){
-    loadFailed=false;
+    loadFailed=false;lastFull=Date.now();if(sha){lastSha=sha;LS.set("sha",sha)}
+    source=GH?(sha?"GitHub "+sha.slice(0,7):"GitHub branch (lookup: "+lookupErr+")"):"local";
     const had=Object.keys(day.items).length>0,newOnes=[];
     for(const a of d.items||[]){if(!a||!a.id||!a.published||dayKey(a.published)!==day.key)continue;const old=day.items[a.id];if(!old){if(had)newOnes.push(a);changed=true}else if(old.coverage!==a.coverage||old.image!==a.image||old.place!==a.place||old.seen!==a.seen)changed=true;day.items[a.id]=a}
     relevant=newOnes.filter(a=>mine(a)&&visible(a));
@@ -712,14 +739,14 @@ async function doLoad(manual){
       if(tab==="live"&&scrollY>160)relevant.forEach(a=>pending.add(a.id));
       if(tab!=="live")unseenLive+=prefs.breaking?(relevant.filter(a=>(a.coverage||1)>=3).length||relevant.length):relevant.length;
     }
+    if(d.updated!==updated)changed=true;
     updated=d.updated;LS.set("day",day);LS.set("updated",updated);
-    lastCheck={at:new Date().toISOString(),ok:true,total:(d.items||[]).length,today:Object.keys(day.items).length};
-    if(manual&&!pending.size){const nx=Math.round((new Date(updated).getTime()+75000-Date.now())/1000);
-      toast(relevant.length?`${relevant.length} new for you`:nx>20?`Up to date · next update in ~${nx>=90?Math.round(nx/60)+" min":nx+"s"}`:"Up to date · next update any moment")}
+    lastCheck={at:new Date().toISOString(),ok:true,total:(d.items||[]).length,today:Object.keys(day.items).length,src:source};
+    if(manual&&!pending.size)toast(relevant.length?`${relevant.length} new for you`:"Up to date");
   }else{
     const wasFailed=loadFailed;loadFailed=true;if(!wasFailed)changed=true;
-    lastCheck={at:new Date().toISOString(),ok:false,err,total:lastCheck?.total,today:Object.keys(day.items).length};
-    if(manual)toast("Couldn't reach the news · "+err);
+    lastCheck={at:new Date().toISOString(),ok:false,err:err||lookupErr,total:lastCheck?.total,today:Object.keys(day.items).length,src:source};
+    if(manual)toast("Couldn't reach the news · "+(err||lookupErr));
   }
   LS.set("check",lastCheck);
   loading=false;loadedOnce=true;
@@ -729,6 +756,7 @@ async function doLoad(manual){
     if(y>160){const dh=document.documentElement.scrollHeight-h;window.scrollTo(0,y+Math.max(0,dh))}}
   else status();
 }
+function noChange(note){loading=false;lastCheck={at:new Date().toISOString(),ok:true,note,total:lastCheck?.total,today:Object.keys(day.items).length,src:source};LS.set("check",lastCheck);status()}
 
 /* ---------- interactions ---------- */
 const saveUI=()=>LS.set("ui2",{tab,filter,scope:liveScope});
@@ -887,7 +915,7 @@ addEventListener("touchend",end);addEventListener("touchcancel",end);}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 addEventListener("online",()=>load());addEventListener("offline",status);
 setInterval(()=>{if(!document.hidden)load()},30000);
-setInterval(status,30000);
+setInterval(status,10000);
 
 render(true);load();
 try{navigator.storage?.persist?.()}catch(e){}
